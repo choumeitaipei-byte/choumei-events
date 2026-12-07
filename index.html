@@ -69,6 +69,12 @@
   .msg.err{background:var(--nobg);color:var(--no)}
   .msg.ok{background:var(--okbg);color:var(--ok)}
   .msg ul{margin:6px 0 0;padding-left:1.4em;font-weight:400;color:var(--text)}
+  .runner{background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+  .runner .rr,.runner .rr-top{display:flex;gap:8px;flex-wrap:wrap}
+  .runner .rr-top{margin-bottom:8px}
+  .runner select,.runner input{flex:1;min-width:90px;padding:10px}
+  .runner .r-del{border:none;background:none;color:var(--no);font-size:1.2rem;cursor:pointer}
+  .add-runner{margin-top:10px;width:100%;font-size:1.05rem;font-family:inherit;font-weight:700;padding:12px;border-radius:10px;border:2px dashed var(--ok);background:#fff;color:var(--ok);cursor:pointer}
   .stats{margin-top:10px;font-weight:700;color:var(--navy)}
   .list .leave-h{margin-top:10px;font-weight:700;color:var(--no)}
   .sbtn{font-size:.85rem;font-family:inherit;font-weight:700;padding:3px 10px;margin-left:6px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--text);cursor:pointer;vertical-align:middle}
@@ -147,15 +153,10 @@
 /* ======== 設定：貼上 Apps Script 網頁應用程式網址 ======== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwE0ElG583v9I8XlaJFniUdQC8rLsyXI4hbd6NLp_heBIyFdLQbrjC58JxzLLOoLwTO/exec';
 
-/* ======== 活動清單（依日期排序；新增活動時請整份重新排序） ======== */
+/* ======== 活動清單（依日期排序；新增活動時請整份重新排序） ========
+   deadline：社內報名截止日（比主辦單位截止日提早 2 天），過了就自動關閉報名；
+             沒有 deadline 的活動，活動當天過後才關閉。                         */
 const EVENTS = [
-  { code:'A', date:'2026-12-05', tag:'【A】12/5（六）', title:'洲美服務活動－CCSA義賣',
-    info:[['時間','11:00–21:00<br>社內協助時段：11–16、16–21'],['地點','香提廣場'],
-          ['說明','協助CCSA義賣，本社也準備了義賣品，賣出所得全額提供給CCSA，請各位社友一起來協助義賣']],
-    yes:'我要參加', no:'不克參加', extras:['slot'] },
-  { code:'B', date:'2026-12-06', tag:'【B】12/6（日）', title:'洲美社自行車一日遊—大稻埕～碧潭',
-    info:[['集合','08:00 大稻埕廣場'],['午餐','碧潭大廚上菜餐廳'],['路線','總長約 20.4 公里'],['費用','自費（自行車及午餐費用）']],
-    yes:'我要參加', no:'不克參加', extras:['bike','family'] },
   { code:'C', date:'2026-12-08', tag:'【C】12/8（二）', title:'第649次例會－第十四屆社員大會',
     info:[['時間','18:30–20:30'],['地點','台北市商業會'],
           ['說明','本次需要 2/3 社員出席（約40人），請各位社友務必預留時間出席<br>眷屬社友也可以投票']],
@@ -171,7 +172,14 @@ const EVENTS = [
     info:[['時間','08:00 報到、08:30 比賽開始、10:00 開幕式'],['地點','台北體育館 紅館<br>台北市松山區南京東路四段10號7樓'],
           ['費用','團體組（6位，可另備1名替補）4,200元<br>雙人組（2位）1,200元<br>趣味競賽組（2位）600元'],
           ['資格','須為RI登錄完成之社員及其配偶、父母或子女']],
-    yes:'我要參加', no:'不克參加', extras:['group','fee'] }
+    yes:'我要參加', no:'不克參加', extras:['group','fee'] },
+  { code:'G', date:'2027-03-07', deadline:'2026-12-29', tag:'【G】2027/3/7（日）', title:'2026-27 跨地區公益路跑暨扶輪家庭日',
+    info:[['時間','06:00–14:00'],['地點','台北美堤河濱公園<br>臺北市中山區樂群一路（基隆河基16號水門）'],
+          ['組別','21K 挑戰耐力跑 1,100元<br>10K 健康能量跑 900元<br>5K 快樂親子跑 750元'],
+          ['說明','扶輪六大地區聯合舉辦，結合扶輪家庭日與健康園遊會，盈餘全數投入心理健康公益計畫。社友、眷屬、親友都可以報名'],
+          ['截止','<b style="color:#B3261E">社內報名截止 12/29（二）</b>'],
+          ['注意','未滿18歲報名 21K 需附家長同意書<br>完成報名後不得更換人名、組別、衣服尺寸或退費']],
+    yes:'我要參加', no:'不克參加', extras:['runners','fee'] }
 ];
 const GROUP_FEES = { '團體組':4200, '雙人組':1200, '趣味競賽組':600 };
 
@@ -238,13 +246,21 @@ function extraHTML(ev){
     </div>
     <label class="field" for="mate_${c}">隊友姓名</label>
     <input type="text" id="mate_${c}" placeholder="例：Jerry公子懋霖">`);
+  if(x.includes('runners')) out.push(`
+    <label class="field">跑者資料（本人）</label>
+    <div class="runners" id="runners_${c}">${runnerRow(c, true)}</div>
+    <button type="button" class="add-runner" data-code="${c}">＋加一位家人／親友</button>`);
   if(x.includes('fee')) out.push(`<div class="fee" id="fee_${c}"></div>`);
   return out.join('');
 }
 
 function isClosed(ev){
-  const end = new Date(ev.date + 'T23:59:59+08:00');
+  const end = new Date((ev.deadline || ev.date) + 'T23:59:59+08:00');
   return Date.now() > end.getTime();
+}
+function closedText(ev){
+  const over = Date.now() > new Date(ev.date + 'T23:59:59+08:00').getTime();
+  return over ? '活動已結束' : '報名已截止（如需補報，請直接聯絡秘書）';
 }
 
 function renderEvents(){
@@ -260,7 +276,7 @@ function renderEvents(){
       <div class="ev-body">
         ${ev.required && !closed ? '<p class="req-note">為統計人數，社友請務必回覆是否出席</p>' : ''}
         <dl class="info">${ev.info.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-        ${closed ? '<div class="closed-note">活動已結束</div>' : `
+        ${closed ? `<div class="closed-note">${closedText(ev)}</div>` : `
         <div class="choice">
           <button type="button" class="yes" data-code="${ev.code}" data-v="參加">${ev.yes}</button>
           <button type="button" class="no" data-code="${ev.code}" data-v="不克參加">${ev.no}</button>
@@ -285,6 +301,23 @@ function renderEvents(){
   }));
 }
 
+const RUN_FEES = { '21K':1100, '10K':900, '5K':750 };
+const SIZES = ['6','8','10','12','XS','S','M','L','XL','2L','3L'];
+function runnerRow(c, self){
+  const sel = (cls, ph, opts) => `<select class="${cls}"><option value="">${ph}</option>${opts.map(o=>`<option value="${o}">${o}</option>`).join('')}</select>`;
+  return `<div class="runner${self ? ' self' : ''}">
+    ${self ? '' : `<div class="rr-top">${sel('r-who','身分',['寶眷','小扶輪','親友'])}<input type="text" class="r-name" placeholder="姓名"><button type="button" class="r-del" title="移除">✕</button></div>`}
+    <div class="rr">${sel('r-dist','組別',['21K','10K','5K'])}${sel('r-size','衣服尺寸',SIZES)}${sel('r-sex','性別',['男','女'])}</div>
+  </div>`;
+}
+function readRunners(c){
+  return [...document.querySelectorAll(`#runners_${c} .runner`)].map(r => ({
+    self: r.classList.contains('self'),
+    who: r.classList.contains('self') ? '本人' : (r.querySelector('.r-who').value || ''),
+    name: r.classList.contains('self') ? '' : r.querySelector('.r-name').value.trim(),
+    dist: r.querySelector('.r-dist').value, size: r.querySelector('.r-size').value, sex: r.querySelector('.r-sex').value
+  }));
+}
 function num(id){ const el = $('#'+id); return el ? parseInt(el.value,10)||0 : 0; }
 function val(id){ const el = $('#'+id); return el ? el.value.trim() : ''; }
 function radio(name){ const el = document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : ''; }
@@ -296,6 +329,7 @@ function calcFee(c){
   }
   if(c === 'E') return 800;
   if(c === 'F') return GROUP_FEES[radio('grp_F')] || 0;
+  if(c === 'G') return readRunners('G').reduce((a,r) => a + (RUN_FEES[r.dist] || 0), 0);
   return 0;
 }
 
@@ -361,6 +395,13 @@ function renderLists(lists){
       st.textContent = `📊 已回覆 ${total} 位社友：${isC ? '出席' : '參加'} ${L.memberGoing} 位・${isC ? '請假' : '不克參加'} ${L.memberLeave} 位`;
       el.appendChild(st);
     }
+    if(L.dist){
+      const d = document.createElement('div'); d.className = 'stats';
+      const sz = Object.keys(L.sizes || {}).sort((a,b) => SIZES.indexOf(a) - SIZES.indexOf(b)).map(k => `${k}×${L.sizes[k]}`).join('、');
+      d.textContent = `🏃 21K ${L.dist['21K']||0}・10K ${L.dist['10K']||0}・5K ${L.dist['5K']||0}（共 ${L.runners||0} 位跑者・報名費 ${(L.feeTotal||0).toLocaleString()} 元）` + (sz ? `\n👕 ${sz}` : '');
+      d.style.whiteSpace = 'pre-line';
+      el.appendChild(d);
+    }
     if(staffPin) renderRoster(ev.code);
   });
 }
@@ -425,6 +466,19 @@ function collect(){
       if(ev.extras.includes('spouse')){
         const sp = val('sp_'+c);
         if(sp){ e.bjNames = sp; e.bj = sp.split(/[、,，\s]+/).filter(Boolean).length; }
+      }
+      if(ev.extras.includes('runners')){
+        const rs = readRunners(c);
+        for(const r of rs){
+          if(!r.self && !r.who) return `${ev.tag} 請選擇家人／親友的身分`;
+          if(!r.self && !r.name) return `${ev.tag} 請填寫家人／親友的姓名`;
+          if(!r.dist || !r.size || !r.sex) return `${ev.tag} 請選擇${r.self ? '本人' : r.name}的組別、衣服尺寸和性別`;
+        }
+        const pick = w => rs.filter(r => r.who === w).map(r => r.name);
+        e.bj = pick('寶眷').length; e.bjNames = pick('寶眷').join('、');
+        e.kid = pick('小扶輪').length; e.kidNames = pick('小扶輪').join('、');
+        e.guest = pick('親友').length; e.guestNames = pick('親友').join('、');
+        opt.push(rs.map(r => `${r.self ? '本人' : r.who + ' ' + r.name} ${r.dist}/${r.size}/${r.sex}`).join('；'));
       }
       if(ev.extras.includes('diet')) opt.push(radio('diet_'+c));
       if(ev.extras.includes('group')){
@@ -540,7 +594,7 @@ function enterStaff(){
   renderLists(lastLists);
 }
 
-const OPT_HINT = { A:'例：協助時段 11–16', B:'例：自備單車', C:'', D:'例：葷食', E:'', F:'例：雙人組｜隊友：Jim' };
+const OPT_HINT = { C:'', D:'例：葷食', E:'', F:'例：雙人組｜隊友：Jim', G:'例：本人 10K/L/男；小扶輪 張小明 5K/8/男' };
 
 function buildStaffTools(ev){
   const c = ev.code, x = ev.extras;
@@ -652,6 +706,12 @@ function renderRoster(c){
 }
 
 /* ======== 啟動 ======== */
+$('#events').addEventListener('click', e => {
+  const add = e.target.closest('.add-runner');
+  if(add){ $('#runners_'+add.dataset.code).insertAdjacentHTML('beforeend', runnerRow(add.dataset.code, false)); return; }
+  const del = e.target.closest('.r-del');
+  if(del){ const card = del.closest('.ev'); del.closest('.runner').remove(); updateFee(card.id.slice(3)); }
+});
 ['input','change'].forEach(t => $('#events').addEventListener(t, e => { const m = e.target.closest('.ev'); if(m) updateFee(m.id.slice(3)); }));
 renderEvents();
 if(!apiReady()) $('#configWarn').classList.remove('hide');
