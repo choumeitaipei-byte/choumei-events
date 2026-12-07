@@ -69,6 +69,33 @@
   .msg.err{background:var(--nobg);color:var(--no)}
   .msg.ok{background:var(--okbg);color:var(--ok)}
   .msg ul{margin:6px 0 0;padding-left:1.4em;font-weight:400;color:var(--text)}
+  .stats{margin-top:10px;font-weight:700;color:var(--navy)}
+  .list .leave-h{margin-top:10px;font-weight:700;color:var(--no)}
+  .sbtn{font-size:.85rem;font-family:inherit;font-weight:700;padding:3px 10px;margin-left:6px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--text);cursor:pointer;vertical-align:middle}
+  .sbtn.x{color:var(--no)}
+  .staff-bar{background:#33281A;color:var(--gold);border-radius:12px;padding:10px 14px;margin:14px 0;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+  .staff-bar button{font-family:inherit;font-size:.9rem;border-radius:8px;border:none;padding:6px 12px;cursor:pointer}
+  .login input{margin:8px 0}
+  .login button,.qa .go{width:100%;font-size:1.1rem;font-weight:800;font-family:inherit;padding:12px;border:none;border-radius:10px;background:var(--navy);color:#fff;cursor:pointer;margin-top:10px}
+  .staff-tools{margin-top:14px;border-top:2px dashed var(--gold2);padding-top:12px}
+  .tbtns{display:flex;gap:10px;flex-wrap:wrap}
+  .tbtns button{flex:1;min-width:140px;font-size:1rem;font-family:inherit;font-weight:700;padding:10px;border-radius:10px;border:2px solid var(--gold2);background:#FFF8E1;color:#5C4500;cursor:pointer}
+  .tbtns button.on{background:var(--gold2);color:#fff}
+  .qa,.ros{background:#FFFBEF;border:1px solid #EAD9A0;border-radius:12px;padding:12px 14px;margin-top:10px}
+  .qa .row{display:flex;gap:10px;flex-wrap:wrap}
+  .qa .row > div{flex:1;min-width:140px}
+  .ros-head{font-weight:800;color:var(--navy);margin-bottom:6px}
+  .ros h5{margin:14px 0 4px;font-size:1rem;color:#5C4500;border-bottom:2px solid #EAD9A0;padding-bottom:2px}
+  .rrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #F0E6C8}
+  .rrow .nm{flex:1}
+  .rrow .by{display:block;font-size:.85rem;color:var(--ok)}
+  .rb{display:flex;gap:6px}
+  .rb button{font-size:.95rem;font-family:inherit;font-weight:700;padding:6px 12px;border-radius:8px;border:2px solid var(--line);background:#fff;cursor:pointer}
+  .rb button.yes.on{background:var(--ok);border-color:var(--ok);color:#fff}
+  .rb button.no.on{background:var(--no);border-color:var(--no);color:#fff}
+  .ros.only-no .rrow.done{display:none}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:1rem;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:.92}
   .warn{background:#FFF4D6;border:1px solid var(--gold2);color:#6B5200;border-radius:12px;padding:12px 14px;margin:14px 0}
 </style>
 </head>
@@ -80,6 +107,7 @@
 
 <main>
   <div id="configWarn" class="warn hide">⚠️ 尚未設定後台網址（API_URL），目前無法送出報名。</div>
+  <div id="staffBox" class="hide"></div>
   <div id="topMsg"></div>
 
   <div class="step"><span>1</span>個人資料</div>
@@ -110,6 +138,8 @@
   <div class="step"><span>2</span>選擇活動（可以選好幾個）</div>
   <div id="events"></div>
 </main>
+<div class="toast" id="toast"></div>
+<datalist id="rosterDL"></datalist>
 
 <div class="submit-bar"><button type="button" id="submitBtn">確認送出</button></div>
 
@@ -148,6 +178,10 @@ const GROUP_FEES = { '團體組':4200, '雙人組':1200, '趣味競賽組':600 }
 /* ======== 狀態 ======== */
 let identity = '社友';
 let lastLists = null;   // 目前名單（用來判斷誰已經回覆過）
+let aliasMap = {};       // 名冊別名對照（例：cp → Michael）
+const STAFF_MODE = new URLSearchParams(location.search).has('staff');
+let staffPin = '';       // 工作人員密碼（登入後才有）
+let roster = [];         // 社友名冊（工作人員模式）
 const choice = {};   // code -> '參加' | '不克參加'
 const $ = (s, el=document) => el.querySelector(s);
 
@@ -234,6 +268,7 @@ function renderEvents(){
         <div class="need-msg">↑ 請選擇是否出席</div>
         <div class="extra hide" id="extra_${ev.code}">${extraHTML(ev)}</div>`}
         <div class="list" id="list_${ev.code}"><span class="empty">名單載入中…</span></div>
+        <div class="staff-tools hide" id="staff_${ev.code}"></div>
       </div>
     </div>`;
   }).join('');
@@ -272,27 +307,61 @@ function updateFee(c){
 }
 
 /* ======== 名單 ======== */
+function addItem(ol, item, kind, ev){
+  const li = document.createElement('li');
+  li.appendChild(document.createTextNode(item.label));
+  if(staffPin){
+    const t = document.createElement('button');
+    t.type = 'button'; t.className = 'sbtn';
+    t.textContent = '⇄ 改' + (kind === 'go' ? ev.no : ev.yes.replace('我要',''));
+    t.onclick = () => staffPost({op:'toggle', row:item.row}, '已更新');
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'sbtn x'; x.textContent = '✕';
+    x.title = '取消這筆';
+    x.onclick = () => { if(confirm('確定取消「' + item.label + '」這筆？')) staffPost({op:'cancel', row:item.row}, '已取消'); };
+    li.appendChild(t); li.appendChild(x);
+  }
+  ol.appendChild(li);
+}
+
 function renderLists(lists){
   if(lists) lastLists = lists;
   EVENTS.forEach(ev => {
     const el = $('#list_'+ev.code);
-    const L = (lists && lists[ev.code]) || {going:[], leave:[], people:0};
+    const L = (lists && lists[ev.code]) || {going:[], leave:[], people:0, memberGoing:0, memberLeave:0};
+    const isC = ev.code === 'C';
     el.innerHTML = '';
     const h = document.createElement('h4');
     h.textContent = L.going.length ? `目前已報名（${L.going.length} 組／共 ${L.people} 人）` : '目前已報名';
     el.appendChild(h);
     if(L.going.length){
       const ol = document.createElement('ol');
-      L.going.forEach(t => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+      L.going.forEach(it => addItem(ol, it, 'go', ev));
       el.appendChild(ol);
     } else {
-      const s = document.createElement('div'); s.className = 'empty'; s.textContent = '還沒有人報名，歡迎搶頭香！'; el.appendChild(s);
+      const d = document.createElement('div'); d.className = 'empty'; d.textContent = '還沒有人報名，歡迎搶頭香！'; el.appendChild(d);
     }
     if(L.leave.length){
-      const d = document.createElement('div'); d.className = 'leave';
-      d.textContent = (ev.code === 'C' ? '請假：' : '不克參加：') + L.leave.join('、');
-      el.appendChild(d);
+      const lh = document.createElement('div'); lh.className = 'leave-h';
+      lh.textContent = `${isC ? '請假' : '不克參加'}（${L.leave.length} 位）`;
+      el.appendChild(lh);
+      if(staffPin){
+        const ol = document.createElement('ol');
+        L.leave.forEach(it => addItem(ol, it, 'leave', ev));
+        el.appendChild(ol);
+      } else {
+        const d = document.createElement('div'); d.className = 'leave';
+        d.textContent = L.leave.map(it => it.label).join('、');
+        el.appendChild(d);
+      }
     }
+    const total = (L.memberGoing||0) + (L.memberLeave||0);
+    if(total){
+      const st = document.createElement('div'); st.className = 'stats';
+      st.textContent = `📊 已回覆 ${total} 位社友：${isC ? '出席' : '參加'} ${L.memberGoing} 位・${isC ? '請假' : '不克參加'} ${L.memberLeave} 位`;
+      el.appendChild(st);
+    }
+    if(staffPin) renderRoster(ev.code);
   });
 }
 
@@ -300,15 +369,19 @@ function loadLists(){
   if(!apiReady()){ renderLists(null); return; }
   fetch(API_URL + '?action=list')
     .then(r => r.json())
-    .then(d => { if(d.ok) renderLists(d.lists); else throw new Error(d.error); })
+    .then(d => { if(!d.ok) throw new Error(d.error); aliasMap = d.alias || {}; renderLists(d.lists); })
     .catch(() => EVENTS.forEach(ev => { $('#list_'+ev.code).innerHTML = '<span class="empty">名單暫時無法載入，請稍後重新整理。</span>'; }));
 }
 
 /* ======== 送出 ======== */
-// 跟後台相同的辨識方式：社友以 Nickname 為主，沒有才用姓名
+// 跟後台相同的辨識方式：社友以 Nickname 為主（含名冊別名、PP/CP 稱呼），沒有才用中文姓名
 function personKey(nickname, name){
-  const nick = String(nickname || '').trim().toLowerCase();
-  return nick ? 'm:' + nick : 'm:' + String(name || '').trim().toLowerCase();
+  let nick = String(nickname || '').trim().toLowerCase();
+  const stripped = nick.replace(/^(pp|cp|ip|p|pe|pn)[\s.]+/, '');
+  if(stripped) nick = stripped;
+  const nm = String(name || '').trim().toLowerCase();
+  if(nick) return aliasMap[nick] || 'm:' + nick;
+  return aliasMap[nm] || 'm:' + nm;
 }
 function apiReady(){ return API_URL && !API_URL.startsWith('PASTE'); }
 
@@ -402,6 +475,7 @@ $('#submitBtn').addEventListener('click', () => {
 function resetChoices(){
   Object.keys(choice).forEach(k => delete choice[k]);
   renderEvents();
+  if(staffPin) EVENTS.forEach(ev => buildStaffTools(ev));
   loadLists();
 }
 
@@ -415,6 +489,168 @@ function setIdentity(v){
 }
 document.querySelectorAll('#identitySeg button').forEach(b => b.addEventListener('click', () => setIdentity(b.dataset.v)));
 
+/* ======== 工作人員模式 ======== */
+function toast(t){
+  const el = $('#toast'); el.textContent = t; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 1600);
+}
+
+function staffPost(extra, okText){
+  return fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({action:'staff', pin:staffPin}, extra)) })
+    .then(r => r.json())
+    .then(d => {
+      if(!d.ok) throw new Error(d.error || '操作失敗');
+      aliasMap = d.alias || aliasMap;
+      if(d.roster) roster = d.roster;
+      renderLists(d.lists);
+      if(okText) toast('✔ ' + okText);
+      return d;
+    })
+    .catch(err => { showMsg('err', '操作失敗：' + esc(err.message)); throw err; });
+}
+
+function showLogin(){
+  const box = $('#staffBox');
+  box.classList.remove('hide');
+  box.innerHTML = `<div class="card login">
+      <b>🔧 工作人員登入</b>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="請輸入工作人員密碼">
+      <button type="button" id="pinBtn">登入</button>
+    </div>`;
+  const go = () => {
+    const pin = $('#pinInput').value.trim();
+    if(!pin) return;
+    $('#pinBtn').disabled = true; $('#pinBtn').textContent = '確認中…';
+    staffPin = pin;
+    staffPost({op:'verify'})
+      .then(() => { try{ sessionStorage.setItem('choumei_pin', pin); }catch(e){} enterStaff(); })
+      .catch(() => { staffPin = ''; $('#pinBtn').disabled = false; $('#pinBtn').textContent = '登入'; });
+  };
+  $('#pinBtn').onclick = go;
+  $('#pinInput').addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+}
+
+function enterStaff(){
+  const box = $('#staffBox');
+  box.innerHTML = `<div class="staff-bar"><span>🔧 工作人員模式</span><button type="button" id="logoutBtn">登出</button></div>`;
+  $('#logoutBtn').onclick = () => { try{ sessionStorage.removeItem('choumei_pin'); }catch(e){} location.href = location.pathname; };
+  $('#topMsg').innerHTML = '';
+  $('#rosterDL').innerHTML = roster.map(m => `<option value="${esc(m.nick)}">${esc(m.label)}</option>`).join('');
+  EVENTS.forEach(ev => buildStaffTools(ev));
+  renderLists(lastLists);
+}
+
+const OPT_HINT = { A:'例：協助時段 11–16', B:'例：自備單車', C:'', D:'例：葷食', E:'', F:'例：雙人組｜隊友：Jim' };
+
+function buildStaffTools(ev){
+  const c = ev.code, x = ev.extras;
+  const box = $('#staff_'+c);
+  box.classList.remove('hide');
+  const fam = x.includes('family'), gu = x.includes('guest'), sp = x.includes('spouse');
+  box.innerHTML = `
+    <div class="tbtns">
+      <button type="button" data-p="qa">＋代為登記</button>
+      <button type="button" data-p="ros">📋 名冊打勾</button>
+    </div>
+    <div class="qa hide">
+      <div class="row">
+        <div><label class="field">Nickname</label><input type="text" class="q-nick" list="rosterDL" placeholder="可直接選名冊"></div>
+        <div><label class="field">中文姓名</label><input type="text" class="q-name"></div>
+      </div>
+      <label class="field">狀態</label>
+      <div class="rb q-st"><button type="button" class="yes" data-v="參加">${ev.yes}</button><button type="button" class="no" data-v="不克參加">${ev.no}</button></div>
+      ${fam ? `<div class="row">
+        <div><label class="field">寶眷人數</label>${countSelect('qbj_'+c,3)}</div><div><label class="field">寶眷姓名</label><input type="text" class="q-bjn"></div></div>
+        <div class="row"><div><label class="field">小扶輪人數</label>${countSelect('qkid_'+c,6)}</div><div><label class="field">小扶輪姓名</label><input type="text" class="q-kidn"></div></div>` : ''}
+      ${gu ? `<div class="row"><div><label class="field">來賓人數</label>${countSelect('qgu_'+c,6)}</div><div><label class="field">來賓姓名</label><input type="text" class="q-gun"></div></div>` : ''}
+      ${sp ? `<label class="field">一同出席的眷屬社友（若有）</label><input type="text" class="q-sp">` : ''}
+      ${OPT_HINT[c] ? `<label class="field">選項／備註</label><input type="text" class="q-opt" placeholder="${OPT_HINT[c]}">` : ''}
+      <button type="button" class="go">登記</button>
+    </div>
+    <div class="ros hide">
+      <div class="ros-head"></div>
+      <div class="opts"><label><input type="checkbox" class="only-no-cb">只看未回覆</label></div>
+      <div class="ros-body"></div>
+    </div>`;
+
+  box.querySelectorAll('.tbtns button').forEach(b => b.onclick = () => {
+    const panel = box.querySelector('.' + b.dataset.p);
+    const show = panel.classList.contains('hide');
+    panel.classList.toggle('hide', !show); b.classList.toggle('on', show);
+    if(b.dataset.p === 'ros' && show) renderRoster(c);
+  });
+
+  // 快速代登
+  const qa = box.querySelector('.qa');
+  let qst = '';
+  qa.querySelectorAll('.q-st button').forEach(b => b.onclick = () => {
+    qst = b.dataset.v;
+    qa.querySelectorAll('.q-st button').forEach(y => y.classList.toggle('on', y === b));
+  });
+  const nickIn = qa.querySelector('.q-nick'), nameIn = qa.querySelector('.q-name');
+  nickIn.addEventListener('change', () => {
+    const m = roster.find(r => r.nick.toLowerCase() === nickIn.value.trim().toLowerCase());
+    if(m && !nameIn.value) nameIn.value = m.cname;
+  });
+  const q = cls => { const el = qa.querySelector(cls); return el ? el.value.trim() : ''; };
+  qa.querySelector('.go').onclick = () => {
+    if(!nickIn.value.trim() && !nameIn.value.trim()){ toast('請填名字'); return; }
+    if(!qst){ toast('請選參加或不克參加'); return; }
+    const entry = { code:c, status:qst, option:q('.q-opt') };
+    if(fam){ entry.bj = num('qbj_'+c); entry.bjNames = q('.q-bjn'); entry.kid = num('qkid_'+c); entry.kidNames = q('.q-kidn'); }
+    if(gu){ entry.guest = num('qgu_'+c); entry.guestNames = q('.q-gun'); }
+    if(sp && q('.q-sp')){ entry.bjNames = q('.q-sp'); entry.bj = q('.q-sp').split(/[、,，\s]+/).filter(Boolean).length; }
+    const btn = qa.querySelector('.go'); btn.disabled = true;
+    staffPost({op:'add', nickname:nickIn.value.trim(), name:nameIn.value.trim(), entry}, '已登記 ' + (nickIn.value.trim() || nameIn.value.trim()))
+      .then(() => { qa.querySelectorAll('input').forEach(i => i.value = ''); qa.querySelectorAll('select').forEach(s => s.value = '0'); })
+      .finally(() => { btn.disabled = false; });
+  };
+
+  box.querySelector('.only-no-cb').onchange = e => box.querySelector('.ros').classList.toggle('only-no', e.target.checked);
+}
+
+function renderRoster(c){
+  const box = $('#staff_'+c);
+  if(!box) return;
+  const ros = box.querySelector('.ros');
+  if(!ros || ros.classList.contains('hide')) return;
+  const L = (lastLists && lastLists[c]) || {going:[], leave:[], companions:{}};
+  const status = {};
+  L.going.forEach(it => status[it.key] = '參加');
+  L.leave.forEach(it => status[it.key] = status[it.key] || '不克參加');
+  const comp = L.companions || {};
+  const ev = EVENTS.find(e => e.code === c);
+  let done = 0, yes = 0, no = 0, html = '', lastGroup = '';
+  roster.forEach(m => {
+    const st = status[m.key] || '';
+    const by = !st && comp[m.key] ? comp[m.key] : '';
+    if(st || by) done++;
+    if(st === '參加' || by) yes++; else if(st) no++;
+    if(m.group !== lastGroup){ html += `<h5>${esc(m.group)}</h5>`; lastGroup = m.group; }
+    html += `<div class="rrow ${st || by ? 'done' : ''}" data-key="${esc(m.key)}">
+      <span class="nm">${esc(m.label)}${by ? `<span class="by">✅ 隨 ${esc(by)} 報名</span>` : ''}</span>
+      <span class="rb"><button type="button" class="yes ${st==='參加'?'on':''}" data-v="參加">${ev.yes.replace('我要','')}</button><button type="button" class="no ${st==='不克參加'?'on':''}" data-v="不克參加">${ev.no}</button></span>
+    </div>`;
+  });
+  ros.querySelector('.ros-head').textContent = `已回覆 ${done}／${roster.length} 位・${ev.yes.replace('我要','')} ${yes}・${ev.no} ${no}・未回覆 ${roster.length - done}`;
+  const body = ros.querySelector('.ros-body');
+  body.innerHTML = html;
+  body.querySelectorAll('.rrow').forEach(row => {
+    const m = roster.find(r => r.key === row.dataset.key);
+    row.querySelectorAll('.rb button').forEach(b => b.onclick = () => {
+      const cur = status[m.key] || '';
+      let next = b.dataset.v;
+      if(cur === next){
+        if(!confirm(`取消 ${m.label} 的「${b.textContent}」？`)) return;
+        next = '';
+      }
+      row.querySelectorAll('.rb button').forEach(y => y.disabled = true);
+      staffPost({op:'mark', code:c, nickname:m.nick, name:m.cname, status:next}, `${m.nick}：${next ? b.textContent : '已取消'}`)
+        .catch(() => row.querySelectorAll('.rb button').forEach(y => y.disabled = false));
+    });
+  });
+}
+
 /* ======== 啟動 ======== */
 ['input','change'].forEach(t => $('#events').addEventListener(t, e => { const m = e.target.closest('.ev'); if(m) updateFee(m.id.slice(3)); }));
 renderEvents();
@@ -427,6 +663,15 @@ try{
   }
 }catch(e){}
 loadLists();
+if(STAFF_MODE && apiReady()){
+  let saved = '';
+  try{ saved = sessionStorage.getItem('choumei_pin') || ''; }catch(e){}
+  if(saved){
+    staffPin = saved;
+    $('#staffBox').classList.remove('hide');
+    staffPost({op:'verify'}).then(enterStaff).catch(() => { staffPin = ''; showLogin(); });
+  } else showLogin();
+}
 </script>
 </body>
 </html>
