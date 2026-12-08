@@ -86,6 +86,12 @@
   .size-wrap tr:first-child th{background:var(--navy);color:#fff}
   .size-wrap th{background:#EEF2F9}
   .size-note{font-size:.9rem;color:var(--muted);margin:6px 0 0}
+  .bmt-tip{margin:0 0 8px;font-size:.92rem;color:#8A5A00;background:#FFF4D6;border-radius:8px;padding:8px 10px}
+  .bmt-item{background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}
+  .bmt-k{display:flex;align-items:center;gap:8px;font-size:1.05rem;cursor:pointer}
+  .bmt-k input{width:22px;height:22px}
+  .bmt-rule{font-size:.88rem;color:var(--muted);margin:2px 0 0 30px}
+  .bmt-in{margin-top:8px}
   .stats{margin-top:10px;font-weight:700;color:var(--navy)}
   .list .leave-h{margin-top:10px;font-weight:700;color:var(--no)}
   .sbtn{font-size:.85rem;font-family:inherit;font-weight:700;padding:3px 10px;margin-left:6px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--text);cursor:pointer;vertical-align:middle}
@@ -188,14 +194,18 @@ const EVENTS = [
     info:[['時間','18:00–21:00'],['地點','丸滿台灣味手路菜餐廳'],['費用','社友／寶眷／小扶輪 580元<br>來賓 1,180元'],
           ['說明','社友不須另行準備禮物，當天有摸彩、小禮物及點心']],
     yes:'我要參加', no:'不克參加', extras:['family','guest','diet','fee'], required:true },
-  { code:'E', date:'2027-01-10', tag:'【E】2027/1/10（日）', title:'地區 2026-27年度保齡球聯誼賽',
-    info:[['時間','上午 08:30 報到'],['地點','新喬福保齡球館<br>新北市中和區錦和路388號（TEL 2246-9988）'],['費用','每人 800元']],
-    yes:'我要參加', no:'不克參加', extras:['fee'] },
-  { code:'F', date:'2027-01-23', tag:'【F】2027/1/23（六）', title:'地區 羽球聯誼賽',
-    info:[['時間','08:00 報到、08:30 比賽開始、10:00 開幕式'],['地點','台北體育館 紅館<br>台北市松山區南京東路四段10號7樓'],
-          ['費用','團體組（6位，可另備1名替補）4,200元<br>雙人組（2位）1,200元<br>趣味競賽組（2位）600元'],
-          ['資格','須為RI登錄完成之社員及其配偶、父母或子女']],
-    yes:'我要參加', no:'不克參加', extras:['group','fee'] },
+  { code:'E', date:'2027-01-10', deadline:'2026-12-13', tag:'【E】2027/1/10（日）', title:'地區 2026-27年度保齡球聯誼賽',
+    info:[['時間','上午 08:30 報到'],['地點','新喬福保齡球館<br>新北市中和區錦和路388號（TEL 2246-9988）'],
+          ['費用','每人 800元（含球道、鞋子、礦泉水、餐盒）'],
+          ['資格','社友、寶尊眷、小扶輪都歡迎參加'],
+          ['截止','<b style="color:#B3261E">社內報名截止 12/13（日）</b><br>全地區限額 120 位，額滿提前截止']],
+    yes:'我要參加', no:'不克參加', extras:['family','fee'] },
+  { code:'F', date:'2027-01-23', deadline:'2026-12-16', tag:'【F】2027/1/23（六）', title:'地區 羽球聯誼賽',
+    info:[['時間','08:00 報到、08:30 比賽開始、10:00 開幕式<br>當天須本人親自報到'],['地點','台北體育館 紅館<br>台北市松山區南京東路四段10號7樓'],
+          ['費用','團體組（6位，可另備1名替補）4,200元／隊<br>雙人類 1,200元／組・趣味競賽組 600元／組<br>無礙活力（輪椅）組免費'],
+          ['資格','須為RI登錄完成之社員及其配偶、父母或子女'],
+          ['截止','<b style="color:#B3261E">社內報名截止 12/16（三）</b>']],
+    yes:'我要參加', no:'不克參加', extras:['badminton','fee'] },
   { code:'G', date:'2027-03-07', deadline:'2026-12-29', edm:'https://lohasnet.tw/RotaryClub2027/assets/images/app_banner.jpg', tag:'【G】2027/3/7（日）', title:'2026-27 跨地區公益路跑暨扶輪家庭日',
     info:[['時間','06:00–14:00'],['地點','台北美堤河濱公園<br>臺北市中山區樂群一路（基隆河基16號水門）'],
           ['組別','21K 挑戰耐力跑 1,100元<br>10K 健康能量跑 900元<br>5K 快樂親子跑 750元'],
@@ -205,7 +215,18 @@ const EVENTS = [
           ['注意','未滿18歲報名 21K 需附家長同意書<br>完成報名後不得更換人名、組別、衣服尺寸或退費']],
     yes:'我要參加', no:'不克參加', extras:['runners','fee'] }
 ];
-const GROUP_FEES = { '團體組':4200, '雙人組':1200, '趣味競賽組':600 };
+// 羽球組別（照 2026-27 地區羽球比賽規則）
+const BMT = [
+  { k:'團體組',      fee:4200, team:true,  rule:'6人一隊（可另備1替補），限社友，每人限報一隊' },
+  { k:'雙人A活力青年', fee:1200, pair:true, rule:'兩人年齡合計100歲（含）以下' },
+  { k:'雙人B活力樂齡', fee:1200, pair:true, rule:'兩人合計101~119歲，其中一人須滿50歲' },
+  { k:'雙人C活力銀髮', fee:1200, pair:true, rule:'男女混雙，合計120歲以上，兩人均須滿60歲' },
+  { k:'女子雙打組',   fee:1200, pair:true, rule:'女子雙打，年齡不限，寶眷、小眷也可組隊' },
+  { k:'夫妻同心組',   fee:1200, pair:true, rule:'夫妻組隊，年齡不限' },
+  { k:'親子同樂組',   fee:1200, pair:true, rule:'父母與子女，小眷12歲以下' },
+  { k:'無礙活力輪椅組', fee:0,   mate:true, rule:'乘坐輪椅者參賽，免報名費' },
+  { k:'趣味競賽組',   fee:600,  mate:true, rule:'2人一組，四項趣味關卡' }
+];
 
 /* ======== 狀態 ======== */
 let identity = '社友';
@@ -261,15 +282,7 @@ function extraHTML(ev){
       <label><input type="radio" name="diet_${c}" value="葷食" checked>葷食</label>
       <label><input type="radio" name="diet_${c}" value="素食">素食</label>
     </div>`);
-  if(x.includes('group')) out.push(`
-    <label class="field">組別</label>
-    <div class="opts">
-      <label><input type="radio" name="grp_${c}" value="團體組">團體組（6位）</label>
-      <label><input type="radio" name="grp_${c}" value="雙人組">雙人組（2位）</label>
-      <label><input type="radio" name="grp_${c}" value="趣味競賽組">趣味競賽組（2位）</label>
-    </div>
-    <label class="field" for="mate_${c}">隊友姓名</label>
-    <input type="text" id="mate_${c}" placeholder="例：Jerry公子懋霖">`);
+  if(x.includes('badminton')) out.push(`<label class="field">組別（可複選）</label>${bmtHTML()}`);
   if(x.includes('runners')) out.push(`
     <label class="field">跑者資料（本人）</label>
     <div class="runners" id="runners_${c}">${runnerRow(c, true)}</div>
@@ -344,6 +357,36 @@ function readRunners(c, box){
     dist: r.querySelector('.r-dist').value, size: r.querySelector('.r-size').value, sex: r.querySelector('.r-sex').value
   }));
 }
+// 羽球組別選單（社友報名與工作人員代登共用）
+function bmtHTML(){
+  return `<div class="bmt">
+    <p class="bmt-tip">※ 雙人類（A／B／C／女雙／夫妻／親子）每人最多報 2 項<br>※ 同一組只要一個人報名就好，搭檔不用再報一次</p>
+    ${BMT.map((g,i) => `<div class="bmt-item">
+      <label class="bmt-k"><input type="checkbox" class="bmt-cb" data-i="${i}"> <b>${g.k}</b>　${g.fee ? g.fee.toLocaleString() + '元' : '免費'}</label>
+      <div class="bmt-rule">${g.rule}</div>
+      <input type="text" class="bmt-in hide" data-i="${i}" placeholder="${g.team ? '隊名（例：洲美一隊）' : '搭檔姓名'}">
+    </div>`).join('')}
+  </div>`;
+}
+// 讀取勾選的組別；有錯回傳錯誤文字，正確回傳 {option, fee}
+function readBmt(box, isGuest){
+  const picked = [...box.querySelectorAll('.bmt-cb:checked')].map(cb => {
+    const g = BMT[cb.dataset.i];
+    return { g, v: box.querySelector(`.bmt-in[data-i="${cb.dataset.i}"]`).value.trim() };
+  });
+  if(!picked.length) return '請至少勾選一個組別';
+  if(picked.filter(p => p.g.pair).length > 2) return '雙人類（A／B／C／女雙／夫妻／親子）每人最多報 2 項';
+  for(const p of picked){
+    if(p.g.team && isGuest) return '團體組限社友報名';
+    if(!p.v) return p.g.team ? '請填寫團體組的隊名' : `請填寫「${p.g.k}」的搭檔姓名`;
+  }
+  return {
+    option: picked.map(p => `${p.g.k}（${p.g.team ? '隊名' : '搭檔'}：${p.v}）`).join('；'),
+    fee: picked.reduce((a,p) => a + p.g.fee, 0)
+  };
+}
+function bmtFee(box){ return [...box.querySelectorAll('.bmt-cb:checked')].reduce((a,cb) => a + BMT[cb.dataset.i].fee, 0); }
+
 // 檢查跑者資料並整理成要送出的欄位；有錯回傳錯誤文字
 function packRunners(rs, entry){
   for(const r of rs){
@@ -367,8 +410,8 @@ function calcFee(c){
     const self = identity === '來賓' ? 1180 : 580;
     return self + (num('bj_D') + num('kid_D')) * 580 + num('gu_D') * 1180;
   }
-  if(c === 'E') return 800;
-  if(c === 'F') return GROUP_FEES[radio('grp_F')] || 0;
+  if(c === 'E') return 800 * (1 + num('bj_E') + num('kid_E'));
+  if(c === 'F'){ const b = $('#extra_F .bmt'); return b ? bmtFee(b) : 0; }
   if(c === 'G') return readRunners('G').reduce((a,r) => a + (RUN_FEES[r.dist] || 0), 0);
   return 0;
 }
@@ -513,12 +556,10 @@ function collect(){
         opt.push(packed);
       }
       if(ev.extras.includes('diet')) opt.push(radio('diet_'+c));
-      if(ev.extras.includes('group')){
-        const g = radio('grp_'+c);
-        if(!g) return `${ev.tag} 請選擇組別`;
-        e.group = g;
-        const mate = val('mate_'+c);
-        opt.push(g + (mate ? '｜隊友：' + mate : ''));
+      if(ev.extras.includes('badminton')){
+        const r = readBmt($('#extra_'+c+' .bmt'), identity === '來賓');
+        if(typeof r === 'string') return `${ev.tag} ${r}`;
+        opt.push(r.option);
       }
       e.option = opt.filter(Boolean).join('，');
     }
@@ -627,13 +668,14 @@ function enterStaff(){
   renderLists(lastLists);
 }
 
-const OPT_HINT = { C:'', D:'例：葷食', E:'', F:'例：雙人組｜隊友：Jim', G:'例：本人 10K/L/男；小扶輪 張小明 5K/8/男' };
+const OPT_HINT = { C:'', D:'例：葷食', E:'', F:'', G:'' };
 
 function buildStaffTools(ev){
   const c = ev.code, x = ev.extras;
   const box = $('#staff_'+c);
   box.classList.remove('hide');
   const run = x.includes('runners');
+  const bmt = x.includes('badminton');
   const fam = x.includes('family') && !run, gu = x.includes('guest') && !run, sp = x.includes('spouse');
   box.innerHTML = `
     <div class="tbtns">
@@ -656,7 +698,8 @@ function buildStaffTools(ev){
         <div class="q-runners">${runnerRow(c, true)}</div>
         <button type="button" class="add-runner q-add-runner">＋加一位家人／親友</button>
         <div class="fee q-fee"></div>` : ''}
-      ${OPT_HINT[c] && !run ? `<label class="field">選項／備註</label><input type="text" class="q-opt" placeholder="${OPT_HINT[c]}">` : ''}
+      ${bmt ? `<label class="field">組別（可複選）</label>${bmtHTML()}<div class="fee q-bfee"></div>` : ''}
+      ${OPT_HINT[c] && !run && !bmt ? `<label class="field">選項／備註</label><input type="text" class="q-opt" placeholder="${OPT_HINT[c]}">` : ''}
       <button type="button" class="go">登記</button>
     </div>
     <div class="ros hide">
@@ -685,6 +728,11 @@ function buildStaffTools(ev){
     if(m && !nameIn.value) nameIn.value = m.cname;
   });
   const q = cls => { const el = qa.querySelector(cls); return el ? el.value.trim() : ''; };
+  if(bmt){
+    const bf = () => { const f = bmtFee(qa.querySelector('.bmt')); qa.querySelector('.q-bfee').textContent = f ? `費用試算：${f.toLocaleString()} 元` : ''; };
+    qa.addEventListener('change', bf);
+    qa._reset = () => { qa.querySelectorAll('.bmt-cb').forEach(cb => cb.checked = false); qa.querySelectorAll('.bmt-in').forEach(i => { i.value = ''; i.classList.add('hide'); }); bf(); };
+  }
   if(run){
     const qr = qa.querySelector('.q-runners');
     const qfee = () => {
@@ -702,6 +750,11 @@ function buildStaffTools(ev){
     if(!nickIn.value.trim() && !nameIn.value.trim()){ toast('請填名字'); return; }
     if(!qst){ toast('請選參加或不克參加'); return; }
     const entry = { code:c, status:qst, option:q('.q-opt') };
+    if(bmt && qst === '參加'){
+      const r = readBmt(qa.querySelector('.bmt'), false);
+      if(typeof r === 'string'){ toast(r); return; }
+      entry.option = r.option;
+    }
     if(run && qst === '參加'){
       const packed = packRunners(readRunners(c, qa.querySelector('.q-runners')), entry);
       if(packed.startsWith('請')){ toast(packed); return; }
@@ -777,6 +830,13 @@ $('#events').addEventListener('click', e => {
   if(add){ $('#runners_'+add.dataset.code).insertAdjacentHTML('beforeend', runnerRow(add.dataset.code, false)); return; }
   const del = e.target.closest('.r-del');
   if(del){ const card = del.closest('.ev'); del.closest('.runner').remove(); updateFee(card.id.slice(3)); }
+});
+document.addEventListener('change', e => {
+  if(e.target.classList.contains('bmt-cb')){
+    const inp = e.target.closest('.bmt-item').querySelector('.bmt-in');
+    inp.classList.toggle('hide', !e.target.checked);
+    if(e.target.checked) inp.focus();
+  }
 });
 ['input','change'].forEach(t => $('#events').addEventListener(t, e => { const m = e.target.closest('.ev'); if(m) updateFee(m.id.slice(3)); }));
 renderEvents();
