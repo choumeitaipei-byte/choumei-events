@@ -34,9 +34,9 @@
   .ev-tag{color:var(--gold);font-size:1.35rem;font-weight:800;letter-spacing:.03em}
   .ev-title{font-size:1.2rem;font-weight:700;margin-top:2px}
   .ev-body{padding:14px 18px 18px}
-  .info{display:grid;grid-template-columns:4.2em 1fr;gap:4px 10px;margin:0 0 14px}
+  .info{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 10px;margin:0 0 14px}
   .info dt{font-weight:700;color:var(--muted)}
-  .info dd{margin:0}
+  .info dd{margin:0;min-width:0}
   .choice{display:flex;gap:10px;flex-wrap:wrap}
   .choice button.yes.on{background:var(--ok);border-color:var(--ok);color:#fff}
   .choice button.no.on{background:var(--no);border-color:var(--no);color:#fff}
@@ -75,6 +75,17 @@
   .runner select,.runner input{flex:1;min-width:90px;padding:10px}
   .runner .r-del{border:none;background:none;color:var(--no);font-size:1.2rem;cursor:pointer}
   .add-runner{margin-top:10px;width:100%;font-size:1.05rem;font-family:inherit;font-weight:700;padding:12px;border-radius:10px;border:2px dashed var(--ok);background:#fff;color:var(--ok);cursor:pointer}
+  .edm{display:block;width:100%;height:auto;cursor:zoom-in;border-bottom:1px solid var(--line)}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+  .lightbox img{max-width:100%;max-height:88vh;border-radius:8px}
+  .lb-close{color:#fff;margin-top:10px;font-size:1rem}
+  details.sizes summary{cursor:pointer;color:var(--navy);font-weight:700;text-decoration:underline}
+  .size-wrap{overflow-x:auto;margin-top:8px}
+  .size-wrap table{border-collapse:collapse;font-size:.9rem;white-space:nowrap}
+  .size-wrap th,.size-wrap td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+  .size-wrap tr:first-child th{background:var(--navy);color:#fff}
+  .size-wrap th{background:#EEF2F9}
+  .size-note{font-size:.9rem;color:var(--muted);margin:6px 0 0}
   .stats{margin-top:10px;font-weight:700;color:var(--navy)}
   .list .leave-h{margin-top:10px;font-weight:700;color:var(--no)}
   .sbtn{font-size:.85rem;font-family:inherit;font-weight:700;padding:3px 10px;margin-left:6px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--text);cursor:pointer;vertical-align:middle}
@@ -145,6 +156,7 @@
   <div id="events"></div>
 </main>
 <div class="toast" id="toast"></div>
+<div class="lightbox hide" id="lightbox" onclick="this.classList.add('hide')"><img id="lightboxImg" alt="EDM"><div class="lb-close">✕ 點任意處關閉</div></div>
 <datalist id="rosterDL"></datalist>
 
 <div class="submit-bar"><button type="button" id="submitBtn">確認送出</button></div>
@@ -156,6 +168,17 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwE0ElG583v9I8XlaJFniUd
 /* ======== 活動清單（依日期排序；新增活動時請整份重新排序） ========
    deadline：社內報名截止日（比主辦單位截止日提早 2 天），過了就自動關閉報名；
              沒有 deadline 的活動，活動當天過後才關閉。                         */
+const SIZE_CHART = `<details class="sizes"><summary>👕 點我看紀念衣尺寸表</summary>
+  <div class="size-wrap"><table>
+    <tr><th>公分</th><th>6</th><th>8</th><th>10</th><th>12</th><th>XS</th><th>S</th><th>M</th><th>L</th><th>XL</th><th>2L</th><th>3L</th></tr>
+    <tr><th>肩寬</th><td>27</td><td>29</td><td>30</td><td>33</td><td>39</td><td>40</td><td>42</td><td>45</td><td>47</td><td>49</td><td>52</td></tr>
+    <tr><th>胸寬</th><td>33</td><td>34</td><td>37</td><td>40</td><td>45</td><td>48</td><td>50</td><td>53</td><td>56</td><td>58</td><td>61</td></tr>
+    <tr><th>衣長</th><td>41</td><td>44</td><td>48</td><td>51</td><td>59</td><td>63</td><td>66</td><td>69</td><td>73</td><td>76</td><td>78</td></tr>
+    <tr><th>袖長</th><td>11</td><td>12</td><td>13</td><td>15</td><td>15</td><td>16</td><td>18</td><td>20</td><td>22</td><td>24</td><td>26</td></tr>
+  </table></div>
+  <p class="size-note">※ 6–12 號為兒童版尺寸<br>※ 身高體重與尺寸沒有絕對關係，165cm 壯碩與 180cm 瘦高的人也許會穿同一個尺寸<br>※ 未填寫尺寸者一律以 L 發給</p>
+</details>`;
+
 const EVENTS = [
   { code:'C', date:'2026-12-08', tag:'【C】12/8（二）', title:'第649次例會－第十四屆社員大會',
     info:[['時間','18:30–20:30'],['地點','台北市商業會'],
@@ -173,9 +196,10 @@ const EVENTS = [
           ['費用','團體組（6位，可另備1名替補）4,200元<br>雙人組（2位）1,200元<br>趣味競賽組（2位）600元'],
           ['資格','須為RI登錄完成之社員及其配偶、父母或子女']],
     yes:'我要參加', no:'不克參加', extras:['group','fee'] },
-  { code:'G', date:'2027-03-07', deadline:'2026-12-29', tag:'【G】2027/3/7（日）', title:'2026-27 跨地區公益路跑暨扶輪家庭日',
+  { code:'G', date:'2027-03-07', deadline:'2026-12-29', edm:'https://lohasnet.tw/RotaryClub2027/assets/images/app_banner.jpg', tag:'【G】2027/3/7（日）', title:'2026-27 跨地區公益路跑暨扶輪家庭日',
     info:[['時間','06:00–14:00'],['地點','台北美堤河濱公園<br>臺北市中山區樂群一路（基隆河基16號水門）'],
           ['組別','21K 挑戰耐力跑 1,100元<br>10K 健康能量跑 900元<br>5K 快樂親子跑 750元'],
+          ['尺寸', SIZE_CHART],
           ['說明','扶輪六大地區聯合舉辦，結合扶輪家庭日與健康園遊會，盈餘全數投入心理健康公益計畫。社友、眷屬、親友都可以報名'],
           ['截止','<b style="color:#B3261E">社內報名截止 12/29（二）</b>'],
           ['注意','未滿18歲報名 21K 需附家長同意書<br>完成報名後不得更換人名、組別、衣服尺寸或退費']],
@@ -273,6 +297,7 @@ function renderEvents(){
         <div class="ev-tag">${ev.tag}${ev.required && !closed ? '<span class="badge">必填</span>' : ''}</div>
         <div class="ev-title">${ev.title}</div>
       </div>
+      <img class="edm" src="${ev.edm || 'edm/' + ev.code + '.jpg'}" alt="${ev.title} EDM" loading="lazy" onerror="this.remove()" onclick="openEdm(this.src)">
       <div class="ev-body">
         ${ev.required && !closed ? '<p class="req-note">為統計人數，社友請務必回覆是否出席</p>' : ''}
         <dl class="info">${ev.info.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
@@ -318,6 +343,7 @@ function readRunners(c){
     dist: r.querySelector('.r-dist').value, size: r.querySelector('.r-size').value, sex: r.querySelector('.r-sex').value
   }));
 }
+function openEdm(src){ $('#lightboxImg').src = src; $('#lightbox').classList.remove('hide'); }
 function num(id){ const el = $('#'+id); return el ? parseInt(el.value,10)||0 : 0; }
 function val(id){ const el = $('#'+id); return el ? el.value.trim() : ''; }
 function radio(name){ const el = document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : ''; }
