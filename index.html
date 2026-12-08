@@ -335,13 +335,27 @@ function runnerRow(c, self){
     <div class="rr">${sel('r-dist','組別',['21K','10K','5K'])}${sel('r-size','衣服尺寸',SIZES)}${sel('r-sex','性別',['男','女'])}</div>
   </div>`;
 }
-function readRunners(c){
-  return [...document.querySelectorAll(`#runners_${c} .runner`)].map(r => ({
+function readRunners(c, box){
+  const rows = box ? box.querySelectorAll('.runner') : document.querySelectorAll(`#runners_${c} .runner`);
+  return [...rows].map(r => ({
     self: r.classList.contains('self'),
     who: r.classList.contains('self') ? '本人' : (r.querySelector('.r-who').value || ''),
     name: r.classList.contains('self') ? '' : r.querySelector('.r-name').value.trim(),
     dist: r.querySelector('.r-dist').value, size: r.querySelector('.r-size').value, sex: r.querySelector('.r-sex').value
   }));
+}
+// 檢查跑者資料並整理成要送出的欄位；有錯回傳錯誤文字
+function packRunners(rs, entry){
+  for(const r of rs){
+    if(!r.self && !r.who) return '請選擇家人／親友的身分';
+    if(!r.self && !r.name) return '請填寫家人／親友的姓名';
+    if(!r.dist || !r.size || !r.sex) return `請選擇${r.self ? '本人' : r.name}的組別、衣服尺寸和性別`;
+  }
+  const pick = w => rs.filter(r => r.who === w).map(r => r.name);
+  entry.bj = pick('寶眷').length; entry.bjNames = pick('寶眷').join('、');
+  entry.kid = pick('小扶輪').length; entry.kidNames = pick('小扶輪').join('、');
+  entry.guest = pick('親友').length; entry.guestNames = pick('親友').join('、');
+  return rs.map(r => `${r.self ? '本人' : r.who + ' ' + r.name} ${r.dist}/${r.size}/${r.sex}`).join('；');
 }
 function openEdm(src){ $('#lightboxImg').src = src; $('#lightbox').classList.remove('hide'); }
 function num(id){ const el = $('#'+id); return el ? parseInt(el.value,10)||0 : 0; }
@@ -494,17 +508,9 @@ function collect(){
         if(sp){ e.bjNames = sp; e.bj = sp.split(/[、,，\s]+/).filter(Boolean).length; }
       }
       if(ev.extras.includes('runners')){
-        const rs = readRunners(c);
-        for(const r of rs){
-          if(!r.self && !r.who) return `${ev.tag} 請選擇家人／親友的身分`;
-          if(!r.self && !r.name) return `${ev.tag} 請填寫家人／親友的姓名`;
-          if(!r.dist || !r.size || !r.sex) return `${ev.tag} 請選擇${r.self ? '本人' : r.name}的組別、衣服尺寸和性別`;
-        }
-        const pick = w => rs.filter(r => r.who === w).map(r => r.name);
-        e.bj = pick('寶眷').length; e.bjNames = pick('寶眷').join('、');
-        e.kid = pick('小扶輪').length; e.kidNames = pick('小扶輪').join('、');
-        e.guest = pick('親友').length; e.guestNames = pick('親友').join('、');
-        opt.push(rs.map(r => `${r.self ? '本人' : r.who + ' ' + r.name} ${r.dist}/${r.size}/${r.sex}`).join('；'));
+        const packed = packRunners(readRunners(c), e);
+        if(packed.startsWith('請')) return `${ev.tag} ${packed}`;
+        opt.push(packed);
       }
       if(ev.extras.includes('diet')) opt.push(radio('diet_'+c));
       if(ev.extras.includes('group')){
@@ -596,6 +602,7 @@ function showLogin(){
       <b>🔧 工作人員登入</b>
       <input type="password" id="pinInput" inputmode="numeric" placeholder="請輸入工作人員密碼">
       <button type="button" id="pinBtn">登入</button>
+      <p style="margin:10px 0 0;text-align:center"><a href="${location.pathname}">← 回一般報名頁</a></p>
     </div>`;
   const go = () => {
     const pin = $('#pinInput').value.trim();
@@ -613,7 +620,7 @@ function showLogin(){
 function enterStaff(){
   const box = $('#staffBox');
   box.innerHTML = `<div class="staff-bar"><span>🔧 工作人員模式</span><button type="button" id="logoutBtn">登出</button></div>`;
-  $('#logoutBtn').onclick = () => { try{ sessionStorage.removeItem('choumei_pin'); }catch(e){} location.href = location.pathname; };
+  $('#logoutBtn').onclick = () => { try{ sessionStorage.removeItem('choumei_pin'); }catch(e){} location.href = location.pathname + '?staff'; };
   $('#topMsg').innerHTML = '';
   $('#rosterDL').innerHTML = roster.map(m => `<option value="${esc(m.nick)}">${esc(m.label)}</option>`).join('');
   EVENTS.forEach(ev => buildStaffTools(ev));
@@ -626,7 +633,8 @@ function buildStaffTools(ev){
   const c = ev.code, x = ev.extras;
   const box = $('#staff_'+c);
   box.classList.remove('hide');
-  const fam = x.includes('family'), gu = x.includes('guest'), sp = x.includes('spouse');
+  const run = x.includes('runners');
+  const fam = x.includes('family') && !run, gu = x.includes('guest') && !run, sp = x.includes('spouse');
   box.innerHTML = `
     <div class="tbtns">
       <button type="button" data-p="qa">＋代為登記</button>
@@ -644,7 +652,11 @@ function buildStaffTools(ev){
         <div class="row"><div><label class="field">小扶輪人數</label>${countSelect('qkid_'+c,6)}</div><div><label class="field">小扶輪姓名</label><input type="text" class="q-kidn"></div></div>` : ''}
       ${gu ? `<div class="row"><div><label class="field">來賓人數</label>${countSelect('qgu_'+c,6)}</div><div><label class="field">來賓姓名</label><input type="text" class="q-gun"></div></div>` : ''}
       ${sp ? `<label class="field">一同出席的眷屬社友（若有）</label><input type="text" class="q-sp">` : ''}
-      ${OPT_HINT[c] ? `<label class="field">選項／備註</label><input type="text" class="q-opt" placeholder="${OPT_HINT[c]}">` : ''}
+      ${run ? `<label class="field">跑者資料（本人）</label>
+        <div class="q-runners">${runnerRow(c, true)}</div>
+        <button type="button" class="add-runner q-add-runner">＋加一位家人／親友</button>
+        <div class="fee q-fee"></div>` : ''}
+      ${OPT_HINT[c] && !run ? `<label class="field">選項／備註</label><input type="text" class="q-opt" placeholder="${OPT_HINT[c]}">` : ''}
       <button type="button" class="go">登記</button>
     </div>
     <div class="ros hide">
@@ -673,19 +685,46 @@ function buildStaffTools(ev){
     if(m && !nameIn.value) nameIn.value = m.cname;
   });
   const q = cls => { const el = qa.querySelector(cls); return el ? el.value.trim() : ''; };
+  if(run){
+    const qr = qa.querySelector('.q-runners');
+    const qfee = () => {
+      if(qst !== '參加'){ qa.querySelector('.q-fee').textContent = ''; return; }
+      const f = readRunners(c, qr).reduce((a,r) => a + (RUN_FEES[r.dist] || 0), 0);
+      qa.querySelector('.q-fee').textContent = f ? `費用試算：${f.toLocaleString()} 元` : '';
+    };
+    qa.querySelector('.q-add-runner').onclick = ev2 => { ev2.stopPropagation(); qr.insertAdjacentHTML('beforeend', runnerRow(c, false)); };
+    qr.addEventListener('click', ev2 => { const d = ev2.target.closest('.r-del'); if(d){ ev2.stopPropagation(); d.closest('.runner').remove(); qfee(); } });
+    qa.addEventListener('change', qfee);
+    qa.querySelectorAll('.q-st button').forEach(b => b.addEventListener('click', qfee));
+    qa._reset = () => { qr.innerHTML = runnerRow(c, true); qfee(); };
+  }
   qa.querySelector('.go').onclick = () => {
     if(!nickIn.value.trim() && !nameIn.value.trim()){ toast('請填名字'); return; }
     if(!qst){ toast('請選參加或不克參加'); return; }
     const entry = { code:c, status:qst, option:q('.q-opt') };
+    if(run && qst === '參加'){
+      const packed = packRunners(readRunners(c, qa.querySelector('.q-runners')), entry);
+      if(packed.startsWith('請')){ toast(packed); return; }
+      entry.option = packed;
+    }
     if(fam){ entry.bj = num('qbj_'+c); entry.bjNames = q('.q-bjn'); entry.kid = num('qkid_'+c); entry.kidNames = q('.q-kidn'); }
     if(gu){ entry.guest = num('qgu_'+c); entry.guestNames = q('.q-gun'); }
     if(sp && q('.q-sp')){ entry.bjNames = q('.q-sp'); entry.bj = q('.q-sp').split(/[、,，\s]+/).filter(Boolean).length; }
     const btn = qa.querySelector('.go'); btn.disabled = true;
     staffPost({op:'add', nickname:nickIn.value.trim(), name:nameIn.value.trim(), entry}, '已登記 ' + (nickIn.value.trim() || nameIn.value.trim()))
-      .then(() => { qa.querySelectorAll('input').forEach(i => i.value = ''); qa.querySelectorAll('select').forEach(s => s.value = '0'); })
+      .then(() => { qa.querySelectorAll('input').forEach(i => i.value = ''); qa.querySelectorAll('select').forEach(s => s.value = '0'); if(qa._reset) qa._reset(); })
       .finally(() => { btn.disabled = false; });
   };
 
+  // 名冊上點「參加」時（路跑），直接打開代為登記並帶入名字
+  box._openQA = (m) => {
+    qa.classList.remove('hide');
+    box.querySelector('.tbtns button[data-p="qa"]').classList.add('on');
+    nickIn.value = m.nick; nameIn.value = m.cname;
+    const yes = qa.querySelector('.q-st .yes'); yes.click();
+    qa.scrollIntoView({behavior:'smooth', block:'center'});
+    toast('請選擇 ' + m.nick + ' 的組別、尺寸、性別後按「登記」');
+  };
   box.querySelector('.only-no-cb').onchange = e => box.querySelector('.ros').classList.toggle('only-no', e.target.checked);
 }
 
@@ -720,6 +759,7 @@ function renderRoster(c){
     row.querySelectorAll('.rb button').forEach(b => b.onclick = () => {
       const cur = status[m.key] || '';
       let next = b.dataset.v;
+      if(ev.extras.includes('runners') && next === '參加' && cur !== '參加'){ box._openQA(m); return; }
       if(cur === next){
         if(!confirm(`取消 ${m.label} 的「${b.textContent}」？`)) return;
         next = '';
