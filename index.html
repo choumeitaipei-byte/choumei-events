@@ -1,1025 +1,537 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>洲美扶輪社 例會外賓報名系統</title>
-
-    <style>
-        :root {
-            --primary-color: #0b3c5d;
-            --accent-color: #d9b310;
-            --bg-color: #f1f3f5;
-            --card-bg: #ffffff;
-            --text-color: #323232;
-        }
-
-        body {
-            font-family:
-                -apple-system,
-                BlinkMacSystemFont,
-                "Segoe UI",
-                Roboto,
-                "Helvetica Neue",
-                Arial,
-                sans-serif;
-
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.7;
-
-            margin: 0;
-            padding: 15px;
-        }
-
-        .container {
-            max-width: 550px;
-            margin: 0 auto;
-        }
-
-        /* =========================
-           活動海報
-        ========================= */
-
-        .poster-card {
-            background: var(--card-bg);
-            border-radius: 16px;
-
-            box-shadow:
-                0 10px 30px rgba(0,0,0,0.08);
-
-            margin-bottom: 20px;
-            overflow: hidden;
-
-            border-top:
-                6px solid var(--accent-color);
-        }
-
-        .poster-img {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        .info-content {
-            padding: 25px;
-
-            background:
-                linear-gradient(
-                    180deg,
-                    #ffffff 0%,
-                    #f9fbfd 100%
-                );
-        }
-
-        .info-content h1 {
-            margin:
-                0 0 15px 0;
-
-            font-size: 20px;
-
-            color:
-                var(--primary-color);
-
-            text-align: center;
-
-            font-weight: bold;
-
-            line-height: 1.5;
-        }
-
-        .divider {
-            height: 2px;
-
-            background:
-                linear-gradient(
-                    90deg,
-                    transparent,
-                    var(--accent-color),
-                    transparent
-                );
-
-            margin: 15px 0;
-        }
-
-        /* =========================
-           活動資訊
-        ========================= */
-
-        .event-details {
-            font-size: 15px;
-            color: #555;
-        }
-
-        .event-details p {
-            margin: 9px 0;
-
-            display: flex;
-            align-items: flex-start;
-        }
-
-        .event-details strong {
-            color: var(--primary-color);
-
-            min-width: 65px;
-
-            display: inline-block;
-        }
-
-        /* =========================
-           內容區塊
-        ========================= */
-
-        .content-card {
-            background: var(--card-bg);
-
-            padding: 25px;
-
-            border-radius: 16px;
-
-            box-shadow:
-                0 4px 20px rgba(0,0,0,0.04);
-
-            margin-bottom: 20px;
-        }
-
-        .section-title {
-            font-size: 18px;
-
-            font-weight: bold;
-
-            color: var(--primary-color);
-
-            margin:
-                0 0 15px 0;
-
-            padding-bottom: 8px;
-
-            border-bottom:
-                2px solid #e8eef2;
-        }
-
-        .speaker-name {
-            font-size: 22px;
-
-            font-weight: bold;
-
-            color: var(--primary-color);
-
-            margin-bottom: 15px;
-        }
-
-        .bio-list {
-            margin: 0;
-            padding-left: 20px;
-        }
-
-        .bio-list li {
-            margin-bottom: 9px;
-        }
-
-        .outline-block {
-            margin-bottom: 20px;
-        }
-
-        .outline-title {
-            font-size: 17px;
-
-            font-weight: bold;
-
-            color: var(--primary-color);
-
-            margin-bottom: 7px;
-        }
-
-        .outline-block p {
-            margin:
-                0 0 10px 0;
-
-            color: #555;
-
-            font-size: 15px;
-        }
-
-        /* =========================
-           報名表單
-        ========================= */
-
-        .form-card {
-            background: var(--card-bg);
-
-            padding: 25px;
-
-            border-radius: 16px;
-
-            box-shadow:
-                0 4px 20px rgba(0,0,0,0.04);
-
-            margin-bottom: 20px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-
-            font-weight: bold;
-
-            margin-bottom: 10px;
-
-            color: var(--primary-color);
-
-            font-size: 16px;
-        }
-
-        .form-control {
-            width: 100%;
-
-            padding: 12px 14px;
-
-            border:
-                1px solid #dcdcdc;
-
-            border-radius: 8px;
-
-            box-sizing: border-box;
-
-            font-size: 15px;
-
-            background-color: #fcfcfc;
-        }
-
-        .form-control:focus {
-            border-color:
-                var(--accent-color);
-
-            background-color: #fff;
-
-            outline: none;
-        }
-
-        .radio-box-group {
-            display: grid;
-
-            grid-template-columns:
-                1fr 1fr;
-
-            gap: 15px;
-
-            margin-top: 5px;
-        }
-
-        .radio-box-label {
-            border:
-                2px solid #e9e9e9;
-
-            padding: 14px;
-
-            border-radius: 10px;
-
-            text-align: center;
-
-            cursor: pointer;
-
-            display: block;
-
-            font-weight: bold;
-
-            background: #fafafa;
-        }
-
-        .radio-box-label input {
-            display: none;
-        }
-
-        .radio-box-label:has(
-            input[type="radio"]:checked
-        ) {
-            border-color:
-                var(--primary-color);
-
-            background-color:
-                #f4f8fa;
-        }
-
-        .conditional-section {
-            display: none;
-
-            animation:
-                fadeIn 0.4s ease forwards;
-        }
-
-        @keyframes fadeIn {
-
-            from {
-                opacity: 0;
-                transform:
-                    translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform:
-                    translateY(0);
-            }
-        }
-
-        .btn-submit {
-            background:
-                linear-gradient(
-                    135deg,
-                    var(--primary-color),
-                    #051d2e
-                );
-
-            color: white;
-
-            border: none;
-
-            width: 100%;
-
-            padding: 14px;
-
-            font-size: 16px;
-
-            font-weight: bold;
-
-            border-radius: 8px;
-
-            cursor: pointer;
-        }
-
-        #hidden_iframe {
-            display: none;
-        }
-
-        /* =========================
-           手機版
-        ========================= */
-
-        @media (max-width: 480px) {
-
-            body {
-                padding: 10px;
-            }
-
-            .info-content,
-            .content-card,
-            .form-card {
-                padding: 20px;
-            }
-
-            .info-content h1 {
-                font-size: 19px;
-            }
-
-            .event-details {
-                font-size: 14px;
-            }
-
-            .content-card {
-                font-size: 14px;
-            }
-
-            .speaker-name {
-                font-size: 20px;
-            }
-        }
-
-    </style>
-</head>
-
-
-<body>
-
-<div class="container">
-
-
-    <!-- ==================================================
-         活動海報
-    ================================================== -->
-
-    <div class="poster-card">
-
-        <img
-            src="1201.jpg?v=1201"
-            alt="洲美扶輪社 NO.648次例會活動海報"
-            class="poster-img"
-        >
-
-        <div class="info-content">
-
-            <h1>
-                洲美扶輪社 NO.648次例會<br>
-                ✨ 扶輪星攻略：扶輪知識遊戲挑戰賽 ✨
-            </h1>
-
-            <div class="divider"></div>
-
-
-            <div class="event-details">
-
-                <p>
-                    <strong>🎮 形式：</strong>
-                    扶輪知識遊戲挑戰賽
-                </p>
-
-                <p>
-                    <strong>💡 主題：</strong>
-                    扶輪星攻略
-                </p>
-
-                <p>
-                    <strong>📅 時間：</strong>
-                    2026年12月1日（二）18:30–20:30
-                </p>
-
-                <p>
-                    <strong>📍 地點：</strong>
-                    台北市商業會
-                    （台北市南京東路二段72號6樓，
-                    捷運松江南京站1號出口）
-                </p>
-
-                <p>
-                    <strong>💵 費用：</strong>
-                    來賓註冊費 200 元
-                </p>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-
-    <!-- ==================================================
-         活動介紹
-    ================================================== -->
-
-    <div class="content-card">
-
-        <h2 class="section-title">
-            ⭐ 活動介紹
-        </h2>
-
-        <div class="speaker-name">
-            扶輪星攻略
-        </div>
-
-        <ul class="bio-list">
-
-            <li>
-                一起解鎖扶輪大小事，看看誰能成為扶輪達人！
-            </li>
-
-            <li>
-                歡迎一起來玩、一起認識扶輪！
-            </li>
-
-        </ul>
-
-    </div>
-
-
-
-    <!-- ==================================================
-         活動亮點
-    ================================================== -->
-
-    <div class="content-card">
-
-        <h2 class="section-title">
-            🏆 活動亮點
-        </h2>
-
-        <div class="outline-block">
-
-            <div class="outline-title">
-                01｜扶輪歷史
-            </div>
-
-        </div>
-
-        <div class="outline-block">
-
-            <div class="outline-title">
-                02｜服務計畫
-            </div>
-
-        </div>
-
-        <div class="outline-block">
-
-            <div class="outline-title">
-                03｜扶輪標誌
-            </div>
-
-        </div>
-
-        <div class="outline-block">
-
-            <div class="outline-title">
-                04｜社團小常識
-            </div>
-
-        </div>
-
-    </div>
-
-
-
-    <!-- ==================================================
-         報名表單
-    ================================================== -->
-
-    <form
-        id="registrationForm"
-        action="https://script.google.com/macros/s/AKfycbwjuwUQ-bX3O7eW4sOcgIwZBGvT7ls2wuCivgnFrTZNM4MJQKmUCo-WRosvFqJNm4Eh/exec"
-        method="GET"
-        target="hidden_iframe"
-        onsubmit="showSuccessAlert()"
-    >
-
-        <!-- 自動帶入本次例會名稱 -->
-
-        <input
-            type="hidden"
-            name="events"
-            value="1201_NO.648次例會"
-        >
-
-
-        <!-- =========================
-             身分選擇
-        ========================= -->
-
-        <div class="form-card">
-
-            <div
-                class="form-group"
-                style="margin-bottom:0;"
-            >
-
-                <label style="text-align:center;">
-                    請選擇您的身分開始填寫：
-                </label>
-
-                <div class="radio-box-group">
-
-                    <label class="radio-box-label">
-
-                        <input
-                            type="radio"
-                            name="isRotarian"
-                            value="yes"
-                            onchange="toggleSections()"
-                            required
-                        >
-
-                        <span class="radio-text">
-                            扶輪社友
-                        </span>
-
-                    </label>
-
-
-                    <label class="radio-box-label">
-
-                        <input
-                            type="radio"
-                            name="isRotarian"
-                            value="no"
-                            onchange="toggleSections()"
-                        >
-
-                        <span class="radio-text">
-                            一般來賓
-                        </span>
-
-                    </label>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- =========================
-             扶輪社友
-        ========================= -->
-
-        <div
-            id="rotarianSection"
-            class="form-card conditional-section"
-        >
-
-            <div class="form-group">
-
-                <label for="rotaryName">
-                    姓名
-                </label>
-
-                <input
-                    type="text"
-                    id="rotaryName"
-                    name="rotaryName"
-                    class="form-control"
-                    placeholder="請填寫您的姓名"
-                >
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="nickname">
-                    Nickname
-                </label>
-
-                <input
-                    type="text"
-                    id="nickname"
-                    name="nickname"
-                    class="form-control"
-                    placeholder="例如：Avril"
-                >
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="rotaryClub">
-                    所屬扶輪社
-                </label>
-
-                <input
-                    type="text"
-                    id="rotaryClub"
-                    name="rotaryClub"
-                    class="form-control"
-                    placeholder="例如：台北洲美社"
-                >
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="rotaryTitle">
-                    扶輪職稱
-                </label>
-
-                <input
-                    type="text"
-                    id="rotaryTitle"
-                    name="rotaryTitle"
-                    class="form-control"
-                    placeholder="例如：社友 / 社長 / PP"
-                >
-
-            </div>
-
-        </div>
-
-
-
-        <!-- =========================
-             一般來賓
-        ========================= -->
-
-        <div
-            id="guestSection"
-            class="form-card conditional-section"
-        >
-
-            <div class="form-group">
-
-                <label for="inviter">
-                    邀請人姓名
-                </label>
-
-                <input
-                    type="text"
-                    id="inviter"
-                    name="inviter"
-                    class="form-control"
-                    placeholder="請填寫邀請您的洲美社友姓名"
-                >
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="guestName">
-                    姓名
-                </label>
-
-                <input
-                    type="text"
-                    id="guestName"
-                    name="guestName"
-                    class="form-control"
-                    placeholder="請填寫您的姓名"
-                >
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="companyAndTitle">
-                    公司及職稱
-                </label>
-
-                <input
-                    type="text"
-                    id="companyAndTitle"
-                    name="companyAndTitle"
-                    class="form-control"
-                    placeholder="例如：XX有限公司 總經理"
-                >
-
-            </div>
-
-        </div>
-
-
-
-        <!-- =========================
-             共用資料
-        ========================= -->
-
-        <div
-            id="commonSection"
-            class="form-card conditional-section"
-        >
-
-            <div class="form-group">
-
-                <label>
-                    飲食習慣
-                </label>
-
-                <div class="radio-box-group">
-
-                    <label class="radio-box-label">
-
-                        <input
-                            type="radio"
-                            name="diet"
-                            value="葷食"
-                            checked
-                        >
-
-                        <span class="radio-text">
-                            葷食
-                        </span>
-
-                    </label>
-
-
-                    <label class="radio-box-label">
-
-                        <input
-                            type="radio"
-                            name="diet"
-                            value="素食"
-                        >
-
-                        <span class="radio-text">
-                            素食
-                        </span>
-
-                    </label>
-
-                </div>
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="note">
-                    備註說明（選填）
-                </label>
-
-                <textarea
-                    id="note"
-                    name="note"
-                    class="form-control"
-                    rows="2"
-                    placeholder="如有其他特殊需求請在此註記"
-                ></textarea>
-
-            </div>
-
-
-            <button
-                type="submit"
-                class="btn-submit"
-            >
-                確認送出報名
-            </button>
-
-        </div>
-
-    </form>
-
-</div>
-
-
-
-<!-- ==================================================
-     隱藏 iframe
-================================================== -->
-
-<iframe
-    name="hidden_iframe"
-    id="hidden_iframe"
-></iframe>
-
-
-
-<script>
-
-    function toggleSections() {
-
-        const selected =
-            document.querySelector(
-                'input[name="isRotarian"]:checked'
-            );
-
-        if (!selected) {
-            return;
-        }
-
-        const isRotarian =
-            selected.value;
-
-        const rotarianSection =
-            document.getElementById(
-                'rotarianSection'
-            );
-
-        const guestSection =
-            document.getElementById(
-                'guestSection'
-            );
-
-        const commonSection =
-            document.getElementById(
-                'commonSection'
-            );
-
-        const rotaryInputs =
-            rotarianSection.querySelectorAll(
-                'input'
-            );
-
-        const guestInputs =
-            guestSection.querySelectorAll(
-                'input'
-            );
-
-
-        /* =========================
-           扶輪社友
-        ========================= */
-
-        if (isRotarian === 'yes') {
-
-            rotarianSection.style.display =
-                'block';
-
-            guestSection.style.display =
-                'none';
-
-            commonSection.style.display =
-                'block';
-
-
-            rotaryInputs.forEach(
-                function(input) {
-
-                    input.required = true;
-
-                }
-            );
-
-
-            guestInputs.forEach(
-                function(input) {
-
-                    input.required = false;
-
-                    input.value = '';
-
-                }
-            );
-
-        }
-
-
-        /* =========================
-           一般來賓
-        ========================= */
-
-        else if (isRotarian === 'no') {
-
-            rotarianSection.style.display =
-                'none';
-
-            guestSection.style.display =
-                'block';
-
-            commonSection.style.display =
-                'block';
-
-
-            guestInputs.forEach(
-                function(input) {
-
-                    input.required = true;
-
-                }
-            );
-
-
-            rotaryInputs.forEach(
-                function(input) {
-
-                    input.required = false;
-
-                    input.value = '';
-
-                }
-            );
-
-        }
-
+/**
+ * 洲美扶輪社－近期活動報名  後台（Google Apps Script）
+ * 搭配 GitHub Pages：choumeitaipei-byte.github.io/choumei-events/
+ * 工作人員模式：網址加 ?staff ，密碼見下方 STAFF_PIN
+ *
+ * 【這一版第一次更新時】
+ *   1. 整份貼上這個檔案、儲存
+ *   2.（還沒執行過才需要）上方函式選單選「setupRoster」→ 按「執行」（建立「社友名冊」分頁，60 位）
+ *   3. 部署 → 管理部署作業 → 編輯（鉛筆）→ 版本選「新版本」→ 部署
+ *
+ * 之後只要修改這個檔案，都要到「部署 → 管理部署作業 → 編輯（鉛筆）→ 版本選『新版本』→ 部署」才會生效。
+ */
+
+const SHEET_NAME = '報名紀錄';
+const ROSTER_NAME = '社友名冊';
+const STAFF_PIN = '85175';
+
+const HEADERS = [
+  '時間', '身分', '姓名', 'Nickname', '邀請人', '公司及職稱',
+  '活動代號', '活動名稱', '狀態',
+  '寶眷人數', '寶眷姓名', '小扶輪人數', '小扶輪姓名', '來賓人數', '來賓姓名',
+  '選項', '費用試算', '備註', '有效'
+];
+const COL = {
+  time: 0, identity: 1, name: 2, nickname: 3, inviter: 4, company: 5,
+  code: 6, title: 7, status: 8,
+  bj: 9, bjNames: 10, kid: 11, kidNames: 12, guest: 13, guestNames: 14,
+  option: 15, fee: 16, remark: 17, valid: 18
+};
+const ROSTER_HEADERS = ['排序', '類別', 'English Name', '中文姓名', '職稱', '別名'];
+
+// 活動清單（依日期排序）
+const EVENTS = {
+  A: '12/5（六）洲美服務活動－CCSA義賣',
+  B: '12/6（日）洲美社自行車一日遊—大稻埕～碧潭',
+  C: '12/8（二）第649次例會－第十四屆社員大會',
+  D: '12/19（六）洲美社 歡慶聖誕晚會',
+  E: '2027/1/10（日）地區 2026-27年度保齡球聯誼賽',
+  F: '2027/1/23（六）地區 羽球聯誼賽',
+  G: '2027/3/7（日）2026-27 跨地區公益路跑暨扶輪家庭日'
+};
+
+// 報名關閉日（社內截止＝主辦單位截止日提早 2 天；沒有截止日的就是活動當天）
+// 過了這天，一般社友就不能再從網頁報名（工作人員模式仍可代登）
+const CLOSE_DATES = {
+  A: '2026-12-05', B: '2026-12-06', C: '2026-12-08', D: '2026-12-19',
+  E: '2027-01-10', F: '2027-01-23', G: '2026-12-29'
+};
+
+const RUN_FEES = { '21K': 1100, '10K': 900, '5K': 750 };
+
+const GROUP_FEES = { '團體組': 4200, '雙人組': 1200, '趣味競賽組': 600 };
+
+/* ===================== 網頁呼叫 ===================== */
+
+// 讀取各活動目前名單
+function doGet(e) {
+  try {
+    const roster = getRoster_();
+    return json_({ ok: true, lists: buildLists_(roster), alias: aliasMap_(roster) });
+  } catch (err) {
+    return json_({ ok: false, error: String(err.message || err) });
+  }
+}
+
+// 送出報名／工作人員操作
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const d = JSON.parse(e.postData.contents);
+    let summary = null;
+
+    if (d.action === 'staff') {
+      if (String(d.pin) !== STAFF_PIN) throw new Error('工作人員密碼不正確');
+      staffOp_(d);
+    } else {
+      summary = saveEntries_(d, d.events, null);
     }
 
+    SpreadsheetApp.flush();
+    const roster = getRoster_();
+    const out = { ok: true, summary: summary, lists: buildLists_(roster), alias: aliasMap_(roster) };
+    if (d.action === 'staff') out.roster = roster;   // 工作人員模式才回傳名冊
+    return json_(out);
+  } catch (err) {
+    return json_({ ok: false, error: String(err.message || err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
 
-    /* =========================
-       報名成功
-    ========================= */
+/* ===================== 寫入報名 ===================== */
 
-    function showSuccessAlert() {
+// person: {identity, name, nickname, inviter, company}；events: [{code, status, bj, bjNames, ...}]
+// staffRemark: 工作人員代登時寫入備註
+function saveEntries_(person, events, staffRemark) {
+  const identity = person.identity === '來賓' ? '來賓' : '社友';
+  const name = clean_(person.name);
+  const nickname = clean_(person.nickname);
+  if (!name && !nickname) throw new Error('請填寫姓名');
+  if (!Array.isArray(events) || events.length === 0) throw new Error('請至少選擇一個活動');
 
-        setTimeout(
-            function() {
+  const sh = getSheet_();
+  const data = sh.getDataRange().getValues();
+  const roster = getRoster_();
+  const alias = aliasMap_(roster);
+  const key = personKey_(identity, nickname, name, alias);
+  const now = new Date();
+  const rows = [];
+  const summary = [];
 
-                alert(
-                    '🎉 報名成功！期待您的蒞臨。'
-                );
+  events.forEach(function (ev) {
+    const code = String(ev.code || '');
+    if (!EVENTS[code]) return;
+    if (!staffRemark && isClosed_(code)) throw new Error(EVENTS[code] + ' 報名已截止，如需補報請聯絡秘書');
+    invalidate_(sh, data, code, key, alias);
+    if (!ev.status) return;  // 工作人員取消
+    const status = ev.status === '不克參加' ? '不克參加' : '參加';
+    const go = status === '參加';
+    const bj = go ? toInt_(ev.bj) : 0;
+    const kid = go ? toInt_(ev.kid) : 0;
+    const guest = go ? toInt_(ev.guest) : 0;
+    const option = go ? clean_(ev.option) : '';
+    const group = ev.group || groupFromOption_(option);
+    let fee = go ? calcFee_(code, identity, bj, kid, guest, group) : '';
+    if (go && code === 'G') {
+      const rs = parseRunners_(option);
+      fee = rs.length ? rs.reduce(function (a, r) { return a + RUN_FEES[r.dist]; }, 0) : '';
+    }
+    rows.push([
+      now, identity, name, nickname, clean_(person.inviter), clean_(person.company),
+      code, EVENTS[code], status,
+      bj, go ? clean_(ev.bjNames) : '', kid, go ? clean_(ev.kidNames) : '',
+      guest, go ? clean_(ev.guestNames) : '',
+      option, fee, staffRemark || clean_(ev.remark), 'Y'
+    ]);
+    summary.push({ code: code, title: EVENTS[code], status: status, fee: fee });
+  });
 
+  if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEADERS.length).setValues(rows);
+  return summary;
+}
 
-                document
-                    .getElementById(
-                        'registrationForm'
-                    )
-                    .reset();
+// 同一人同一活動的舊資料標為無效（保留紀錄，不刪除）
+function invalidate_(sh, data, code, key, alias) {
+  for (let i = 1; i < data.length; i++) {
+    const r = data[i];
+    if (r[COL.code] === code && r[COL.valid] === 'Y' &&
+        personKey_(r[COL.identity], r[COL.nickname], r[COL.name], alias) === key) {
+      sh.getRange(i + 1, COL.valid + 1).setValue('N');
+      r[COL.valid] = 'N';
+    }
+  }
+}
 
+/* ===================== 工作人員操作 ===================== */
 
-                document
-                    .getElementById(
-                        'rotarianSection'
-                    )
-                    .style.display =
-                    'none';
+function staffOp_(d) {
+  const sh = getSheet_();
 
+  if (d.op === 'verify') return;
 
-                document
-                    .getElementById(
-                        'guestSection'
-                    )
-                    .style.display =
-                    'none';
+  // 名冊打勾：status = '參加' / '不克參加' / ''（取消）
+  if (d.op === 'mark') {
+    saveEntries_({ identity: '社友', nickname: d.nickname, name: d.name },
+                 [{ code: d.code, status: d.status || '' }], '工作人員代登（名冊打勾）');
+    return;
+  }
 
+  // 快速代登（可含寶眷、小扶輪、來賓、選項）
+  if (d.op === 'add') {
+    const ev = d.entry || {};
+    if (!ev.status) throw new Error('請選擇參加或不克參加');
+    saveEntries_({ identity: d.identity || '社友', nickname: d.nickname, name: d.name, inviter: d.inviter },
+                 [ev], '工作人員代登');
+    return;
+  }
 
-                document
-                    .getElementById(
-                        'commonSection'
-                    )
-                    .style.display =
-                    'none';
+  // 名單上的「⇄ 互換」與「✕ 取消」
+  const rowNo = parseInt(d.row, 10);
+  if (!rowNo || rowNo < 2 || rowNo > sh.getLastRow()) throw new Error('找不到這筆資料，請重新整理');
+  const r = sh.getRange(rowNo, 1, 1, HEADERS.length).getValues()[0];
+  if (r[COL.valid] !== 'Y') throw new Error('這筆資料已經更新過，請重新整理');
 
-            },
-            500
-        );
+  if (d.op === 'cancel') {
+    sh.getRange(rowNo, COL.valid + 1).setValue('N');
+    return;
+  }
 
+  if (d.op === 'toggle') {
+    const toGo = r[COL.status] === '不克參加';
+    const nr = r.slice();
+    nr[COL.time] = new Date();
+    nr[COL.status] = toGo ? '參加' : '不克參加';
+    if (!toGo) {
+      [COL.bj, COL.kid, COL.guest].forEach(function (c) { nr[c] = 0; });
+      [COL.bjNames, COL.kidNames, COL.guestNames, COL.option, COL.fee].forEach(function (c) { nr[c] = ''; });
+    } else {
+      nr[COL.fee] = calcFee_(nr[COL.code], nr[COL.identity], 0, 0, 0, '');
+    }
+    nr[COL.remark] = '工作人員改為' + nr[COL.status];
+    nr[COL.valid] = 'Y';
+    sh.getRange(rowNo, COL.valid + 1).setValue('N');
+    sh.getRange(sh.getLastRow() + 1, 1, 1, HEADERS.length).setValues([nr]);
+    return;
+  }
+
+  throw new Error('不明的操作');
+}
+
+/* ===================== 名單整理 ===================== */
+
+function buildLists_(roster) {
+  const sh = getSheet_();
+  const data = sh.getDataRange().getValues();
+  const alias = aliasMap_(roster);
+  const byKey = {};
+  roster.forEach(function (m) { byKey[m.key] = m; });
+
+  const lists = {};
+  Object.keys(EVENTS).forEach(function (c) {
+    lists[c] = { going: [], leave: [], people: 0, memberGoing: 0, memberLeave: 0, keys: [], companions: {} };
+  });
+
+  for (let i = 1; i < data.length; i++) {
+    const r = data[i];
+    if (r[COL.valid] !== 'Y' || !lists[r[COL.code]]) continue;
+    const L = lists[r[COL.code]];
+    const key = personKey_(r[COL.identity], r[COL.nickname], r[COL.name], alias);
+    const who = displayName_(r, byKey[key]);
+    const isMember = r[COL.identity] !== '來賓';
+    L.keys.push(key);
+
+    if (r[COL.status] === '不克參加') {
+      L.leave.push({ label: who, row: i + 1, key: key });
+      if (isMember) L.memberLeave++;
+      continue;
     }
 
-</script>
+    let label = who;
+    if (r[COL.code] === 'G') label += '';   // 路跑：跑者都寫在選項裡，不重複列寶眷／小扶輪
+    else if (toInt_(r[COL.bj]) > 0) label += '＋' + (r[COL.code] === 'C' ? '眷屬社友 ' : '寶眷 ') + (r[COL.bjNames] || r[COL.bj] + '位');
+    if (r[COL.code] !== 'G' && toInt_(r[COL.kid]) > 0) label += '＋小扶輪 ' + (r[COL.kidNames] || r[COL.kid] + '位');
+    if (r[COL.code] !== 'G' && toInt_(r[COL.guest]) > 0) label += '＋來賓 ' + (r[COL.guestNames] || r[COL.guest] + '位');
+    if (r[COL.option]) label += '（' + r[COL.option] + '）';
+    L.going.push({ label: label, row: i + 1, key: key });
+    if (r[COL.code] === 'G') {
+      L.dist = L.dist || {}; L.sizes = L.sizes || {}; L.runners = L.runners || 0; L.feeTotal = L.feeTotal || 0;
+      parseRunners_(r[COL.option]).forEach(function (x) {
+        L.dist[x.dist] = (L.dist[x.dist] || 0) + 1;
+        L.sizes[x.size] = (L.sizes[x.size] || 0) + 1;
+        L.runners++;
+        L.feeTotal += RUN_FEES[x.dist];
+      });
+    }
+    L.people += 1 + toInt_(r[COL.bj]) + toInt_(r[COL.kid]) + toInt_(r[COL.guest]);
+    if (isMember) L.memberGoing++;
 
-</body>
-</html>
+    // 被帶來的眷屬社友（例如 Maya 的寶眷 Roy）也算已回覆
+    const by = byKey[key] ? byKey[key].nick : (String(r[COL.nickname] || r[COL.name]));
+    String(r[COL.bjNames] + '、' + r[COL.kidNames]).split(/[、,，\s]+/).forEach(function (t) {
+      const k = alias[String(t).trim().toLowerCase()];
+      if (k && k !== key) { L.companions[k] = by; L.keys.push(k); }
+    });
+  }
+  return lists;
+}
+
+function displayName_(r, m) {
+  if (m && r[COL.identity] !== '來賓') return m.label;
+  const nick = String(r[COL.nickname] || '').trim();
+  const name = String(r[COL.name] || '').trim();
+  let s = nick && name ? nick + ' ' + name : (nick || name);
+  if (r[COL.identity] === '來賓') s += '（來賓' + (r[COL.inviter] ? '・邀請人 ' + r[COL.inviter] : '') + '）';
+  return s;
+}
+
+// 辨識同一個人：社友以 Nickname 為主（含名冊別名、PP/CP 稱呼），沒有 Nickname 才用中文姓名；來賓用姓名
+function personKey_(identity, nickname, name, alias) {
+  alias = alias || {};
+  const nm = String(name || '').trim().toLowerCase();
+  if (identity === '來賓') return 'g:' + nm;
+  const nick = stripTitle_(String(nickname || '').trim().toLowerCase());
+  if (nick) return alias[nick] || 'm:' + nick;
+  return alias[nm] || 'm:' + nm;
+}
+
+function stripTitle_(s) {
+  const t = s.replace(/^(pp|cp|ip|p|pe|pn)[\s.]+/, '');
+  return t || s;
+}
+
+/* ===================== 社友名冊 ===================== */
+
+function getRoster_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ROSTER_NAME);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, ROSTER_HEADERS.length).getValues();
+  const list = [];
+  rows.forEach(function (r) {
+    const nick = String(r[2] || '').trim();
+    const cname = String(r[3] || '').trim();
+    if (!nick && !cname) return;
+    const title = String(r[4] || '').trim().toUpperCase();
+    const cat = String(r[1] || '').trim() || '一般社友';
+    list.push({
+      sort: r[0] === '' ? 9999 : Number(r[0]) || 9999,
+      cat: cat,
+      group: (title === 'CP' || title === 'PP') ? '創社社長・前社長' : cat,
+      nick: nick, cname: cname, title: title,
+      aliases: String(r[5] || '').split(/[、,，]+/).map(function (s) { return s.trim(); }).filter(String),
+      key: 'm:' + (nick || cname).toLowerCase(),
+      label: (title ? title + ' ' : '') + (nick && cname ? nick + ' ' + cname : (nick || cname))
+    });
+  });
+  const catOrder = { '一般社友': 1, '眷屬社友': 2 };
+  list.sort(function (a, b) {
+    return (a.sort - b.sort) || ((catOrder[a.cat] || 9) - (catOrder[b.cat] || 9)) ||
+           a.nick.toLowerCase().localeCompare(b.nick.toLowerCase());
+  });
+  return list;
+}
+
+// 小寫名字／別名／中文名 → 名冊上的人
+function aliasMap_(roster) {
+  const map = {};
+  roster.forEach(function (m) {
+    [m.nick, m.cname].concat(m.aliases).forEach(function (s) {
+      const k = String(s || '').trim().toLowerCase();
+      if (k && !map[k]) map[k] = m.key;
+    });
+  });
+  return map;
+}
+
+/* ===================== 工具 ===================== */
+
+function calcFee_(code, identity, bj, kid, guest, group) {
+  if (code === 'D') {
+    const self = identity === '來賓' ? 1180 : 580;
+    return self + (bj + kid) * 580 + guest * 1180;
+  }
+  if (code === 'E') return 800 * (1 + bj + kid + guest);
+  if (code === 'F') return GROUP_FEES[group] || '';
+  return '';
+}
+
+// 路跑：從選項文字解析每位跑者
+// 標準寫法：本人 10K/L/男；小扶輪 張小明 5K/8/男
+// 也接受：10K L 男、10k/L、5K 8、21K（沒寫尺寸也會算進公里數和費用）
+function parseRunners_(opt) {
+  const out = [];
+  const re = /(?<![0-9])(21|10|5)\s*k(?:[\s\/,，、:：]+(3L|2L|XXL|XL|XS|S|M|L|12|10|8|6)(?![a-z0-9]))?/gi;
+  let m;
+  while ((m = re.exec(String(opt || ''))) !== null) {
+    let size = (m[2] || '').toUpperCase();
+    if (size === 'XXL') size = '2L';
+    out.push({ dist: m[1] + 'K', size: size || '未填' });
+  }
+  return out;
+}
+
+function isClosed_(code) {
+  const d = CLOSE_DATES[code];
+  if (!d) return false;
+  const end = new Date(d + 'T23:59:59+08:00');
+  return new Date().getTime() > end.getTime();
+}
+
+function groupFromOption_(opt) {
+  const s = String(opt || '');
+  if (s.indexOf('趣味競賽組') >= 0) return '趣味競賽組';
+  if (s.indexOf('團體組') >= 0) return '團體組';
+  if (s.indexOf('雙人組') >= 0) return '雙人組';
+  return '';
+}
+
+function getSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#1F3864').setFontColor('#FFFFFF');
+  }
+  return sh;
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function clean_(v) {
+  return String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').trim().slice(0, 300);
+}
+
+function toInt_(v) {
+  const n = parseInt(v, 10);
+  return isNaN(n) || n < 0 ? 0 : Math.min(n, 20);
+}
+
+/* ===================== 第一次設定：社友名冊（60 位） ===================== */
+
+function setupRoster() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(ROSTER_NAME);
+  if (!sh) sh = ss.insertSheet(ROSTER_NAME);
+  if (sh.getLastRow() > 1) {
+    throw new Error('「社友名冊」已經有資料，為避免重複，沒有再放入名冊。');
+  }
+  // [排序, 類別, English Name, 中文姓名, 職稱, 別名]
+  const R = [
+    [1, '一般社友', 'Michael', '章金元', 'CP', 'CP'],
+    [2, '一般社友', 'Eric', '黃長洺', 'PP', ''],
+    [3, '一般社友', 'Derek', '賴金德', 'PP', ''],
+    [4, '一般社友', 'Maya', '許采葳', 'PP', ''],
+    [5, '一般社友', 'Lixin', '蔡禮信', 'PP', ''],
+    [6, '一般社友', 'Ken', '何信孟', 'PP', ''],
+    [7, '一般社友', 'Rita', '陳春惠', 'PP', ''],
+    [8, '一般社友', 'Calvin', '楊嘉文', 'PP', ''],
+    [9, '一般社友', 'Ethan', '曾意誠', 'PP', ''],
+    ['', '一般社友', 'Adam', '郭傳興', '', ''],
+    ['', '一般社友', 'Amber', '賴彤寧', '', ''],
+    ['', '一般社友', 'Aroma', '施麗卿', '', ''],
+    ['', '一般社友', 'Artgen', '潘聖文', '', ''],
+    ['', '一般社友', 'Attorney', '張藝懷', '', ''],
+    ['', '一般社友', 'Avril', '張惠詠', '', ''],
+    ['', '一般社友', 'Bell', '張雅婷', '', ''],
+    ['', '一般社友', 'Camilla', '何冰冰', '', ''],
+    ['', '一般社友', 'Cathy', '鄭宥瑄', '', ''],
+    ['', '一般社友', 'Chialin', '蘇家伶', '', ''],
+    ['', '一般社友', 'Chloe', '黃嘉儀', '', ''],
+    ['', '一般社友', 'David', '徐世大', '', ''],
+    ['', '一般社友', 'Demi', '王靜琦', '', ''],
+    ['', '一般社友', 'Fumiko', '張文子', '', ''],
+    ['', '一般社友', 'Heidi', '方懷素', '', ''],
+    ['', '一般社友', 'Ivan', '盧永晏', '', ''],
+    ['', '一般社友', 'Jane', '黃愛珍', '', ''],
+    ['', '一般社友', 'Jason', '林詰祐', '', ''],
+    ['', '一般社友', 'Jay', '魏名聰', '', ''],
+    ['', '一般社友', 'JC', '戚志生', '', ''],
+    ['', '一般社友', 'Jerry', '張坤鴻', '', ''],
+    ['', '一般社友', 'Jim', '鄭景中', '', ''],
+    ['', '一般社友', 'Joey', '古曜銘', '', ''],
+    ['', '一般社友', 'Kiya', '張如君', '', ''],
+    ['', '一般社友', 'Marc', '陳天俊', '', ''],
+    ['', '一般社友', 'Mariko', '陳鳳瓏', '', ''],
+    ['', '一般社友', 'Nico', '吳淑貞', '', ''],
+    ['', '一般社友', 'Olivia', '李恬儀', '', ''],
+    ['', '一般社友', 'Pan', '潘朝根', '', ''],
+    ['', '一般社友', 'Peter', '顏懋勳', '', ''],
+    ['', '一般社友', 'Phanix', '陳信源', '', ''],
+    ['', '一般社友', 'PoChen', '陳柏誠', '', ''],
+    ['', '一般社友', 'Rebecca', '王俞婷', '', ''],
+    ['', '一般社友', 'Shihyu', '張時語', '', ''],
+    ['', '一般社友', 'Showcase', '李榮隆', '', ''],
+    ['', '一般社友', 'Simon', '曹世孟', '', ''],
+    ['', '一般社友', 'Sophie', '胡素禎', '', ''],
+    ['', '一般社友', 'TANK', '江文嵐', '', ''],
+    ['', '一般社友', 'Thomas', '朱柏洲', '', ''],
+    ['', '一般社友', 'Vincent', '鄭文祥', '', ''],
+    ['', '一般社友', 'Vito', '林添壽', '', ''],
+    ['', '眷屬社友', 'Alice', '賴淑慧', '', ''],
+    ['', '眷屬社友', 'Alice Chen', '陳宛伶', '', ''],
+    ['', '眷屬社友', 'Anna', '陳美盈', '', ''],
+    ['', '眷屬社友', 'Ariel', '蔡雪秋', '', ''],
+    ['', '眷屬社友', 'Cindy', '游心妤', '', ''],
+    ['', '眷屬社友', 'Evangeline', '陳玉娟', '', ''],
+    ['', '眷屬社友', 'Fiona', '曾昱涵', '', ''],
+    ['', '眷屬社友', 'Michelle', '李瑟', '', ''],
+    ['', '眷屬社友', 'Roy', '周榮義', '', ''],
+    ['', '眷屬社友', 'Steve', '許國', '', '']
+  ];
+  sh.getRange(1, 1, 1, ROSTER_HEADERS.length).setValues([ROSTER_HEADERS])
+    .setFontWeight('bold').setBackground('#1F3864').setFontColor('#FFFFFF');
+  sh.getRange(2, 1, R.length, ROSTER_HEADERS.length).setValues(R);
+  sh.setFrozenRows(1);
+  sh.autoResizeColumns(1, ROSTER_HEADERS.length);
+  Logger.log('社友名冊已建立：' + R.length + ' 位');
+}
+
+/* ===================== （已執行過）第一次設定：報名紀錄＋原接龍名單 ===================== */
+
+function setupSheet() {
+  const sh = getSheet_();
+  if (sh.getLastRow() > 1) {
+    throw new Error('「報名紀錄」已經有資料，為避免重複，沒有再放入名單。');
+  }
+  const now = new Date();
+  // [活動, 狀態, Nickname, 姓名, 寶眷人數, 寶眷姓名, 小扶輪人數, 小扶輪姓名, 來賓人數, 來賓姓名, 選項]
+  const seed = [
+    ['A', '參加', 'Jerry', '', 0, '', 0, '', 0, '', '協助時段 未指定'],
+    ['A', '參加', 'Jim', '', 0, '', 0, '', 0, '', '協助時段 未指定'],
+    ['A', '參加', 'Chloe', '', 0, '', 0, '', 0, '', '協助時段 11–16'],
+    ['B', '參加', 'Maya', '許采葳', 1, 'Roy', 0, '', 0, '', '自備單車'],
+    ['B', '參加', 'Calvin', '楊嘉文', 1, '蔡涉玲', 2, '楊路家、楊珽宇', 0, '', '租借YouBike'],
+    ['B', '參加', 'Fumiko', '張文子', 0, '', 1, '盧冠妤', 0, '', '租借YouBike'],
+    ['B', '參加', 'Eric', '黃長洺', 0, '', 0, '', 0, '', '租借YouBike'],
+    ['B', '參加', 'Peter', '顏懋勳', 0, '', 0, '', 0, '', '租借YouBike'],
+    ['B', '參加', 'Jerry', '', 0, '', 0, '', 0, '', ''],
+    ['B', '參加', 'Chloe', '', 0, '', 0, '', 0, '', ''],
+    ['B', '不克參加', 'Vito', '林添壽', 0, '', 0, '', 0, '', ''],
+    ['B', '不克參加', 'Cathy', '鄭宥瑄', 0, '', 0, '', 0, '', ''],
+    ['C', '參加', 'Jerry', '', 0, '', 0, '', 0, '', ''],
+    ['C', '參加', 'Eric', '', 0, '', 0, '', 0, '', ''],
+    ['C', '參加', 'Calvin', '', 0, '', 0, '', 0, '', ''],
+    ['C', '參加', 'Ken', '', 0, '', 0, '', 0, '', ''],
+    ['C', '參加', 'Peter', '', 0, '', 0, '', 0, '', ''],
+    ['D', '參加', 'Maya', '許采葳', 1, 'Roy', 0, '', 0, '', '葷食'],
+    ['D', '參加', 'Calvin', '楊嘉文', 0, '', 1, '楊路家', 0, '', '葷食'],
+    ['D', '參加', 'Fumiko', '張文子', 0, '', 0, '', 0, '', '葷食'],
+    ['D', '參加', 'Vito', '林添壽', 0, '', 0, '', 0, '', '葷食'],
+    ['D', '參加', 'Eric', '黃長洺', 0, '', 0, '', 0, '', '葷食'],
+    ['D', '參加', 'Cathy', '鄭宥瑄', 0, '', 0, '', 0, '', '葷食'],
+    ['D', '參加', 'Peter', '顏懋勳', 0, '', 0, '', 0, '', '葷食'],
+    ['D', '參加', 'Simon', '', 0, '', 0, '', 0, '', ''],
+    ['D', '參加', 'Ken', '', 0, '', 0, '', 0, '', ''],
+    ['E', '參加', 'CP', '', 0, '', 0, '', 0, '', ''],
+    ['E', '參加', 'Ethan', '', 0, '', 0, '', 0, '', ''],
+    ['E', '參加', 'Derek', '', 0, '', 0, '', 0, '', ''],
+    ['E', '參加', 'Jerry', '', 0, '', 0, '', 0, '', ''],
+    ['E', '參加', 'Vincent', '', 0, '', 0, '', 0, '', ''],
+    ['E', '參加', 'Anna', '', 0, '', 0, '', 0, '', ''],
+    ['F', '參加', 'Ethan', '', 0, '', 0, '', 0, '', '雙人組｜隊友：Jerry公子懋霖']
+  ];
+  const rows = seed.map(function (s) {
+    const code = s[0], status = s[1];
+    const fee = status === '參加' ? calcFee_(code, '社友', s[4], s[6], s[8], groupFromOption_(s[10])) : '';
+    return [now, '社友', s[3], s[2], '', '', code, EVENTS[code], status,
+            s[4], s[5], s[6], s[7], s[8], s[9], s[10], fee, '原接龍名單', 'Y'];
+  });
+  sh.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
+  sh.autoResizeColumns(1, HEADERS.length);
+  Logger.log('已放入 ' + rows.length + ' 筆目前名單');
+}
