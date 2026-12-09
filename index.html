@@ -92,6 +92,8 @@
   .bmt-k input{width:22px;height:22px}
   .bmt-rule{font-size:.88rem;color:var(--muted);margin:2px 0 0 30px}
   .bmt-in{margin-top:8px}
+  .ev.past{display:none}
+  body.staff .ev.past{display:block}
   .stats{margin-top:10px;font-weight:700;color:var(--navy)}
   .list .leave-h{margin-top:10px;font-weight:700;color:var(--no)}
   .sbtn{font-size:.85rem;font-family:inherit;font-weight:700;padding:3px 10px;margin-left:6px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--text);cursor:pointer;vertical-align:middle}
@@ -304,8 +306,9 @@ function renderEvents(){
   const box = $('#events');
   box.innerHTML = EVENTS.map(ev => {
     const closed = isClosed(ev);
+    const past = Date.now() > new Date(ev.date + 'T23:59:59+08:00').getTime();   // 活動日已過：一般頁面自動隱藏
     return `
-    <div class="card ev ${closed?'closed':''}" id="ev_${ev.code}">
+    <div class="card ev ${closed?'closed':''} ${past?'past':''}" id="ev_${ev.code}">
       <div class="ev-head">
         <div class="ev-tag">${ev.tag}${ev.required && !closed ? '<span class="badge">必填</span>' : ''}</div>
         <div class="ev-title">${ev.title}</div>
@@ -663,6 +666,7 @@ function enterStaff(){
   box.innerHTML = `<div class="staff-bar"><span>🔧 工作人員模式</span><button type="button" id="logoutBtn">登出</button></div>`;
   $('#logoutBtn').onclick = () => { try{ sessionStorage.removeItem('choumei_pin'); }catch(e){} location.href = location.pathname + '?staff'; };
   $('#topMsg').innerHTML = '';
+  document.body.classList.add('staff');   // 工作人員模式看得到已結束的活動
   $('#rosterDL').innerHTML = roster.map(m => `<option value="${esc(m.nick)}">${esc(m.label)}</option>`).join('');
   EVENTS.forEach(ev => buildStaffTools(ev));
   renderLists(lastLists);
