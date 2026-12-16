@@ -94,6 +94,42 @@
   .bmt-in{margin-top:8px}
   .ev.past{display:none}
   body.staff .ev.past{display:block}
+  .pin{display:inline-block;background:var(--gold);color:var(--navy);font-size:.85rem;font-weight:800;border-radius:6px;padding:1px 8px;margin-right:8px;vertical-align:middle}
+  /* 小卡 */
+  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media(min-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .tile{display:flex;flex-direction:column;text-align:left;padding:0;border:2px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;cursor:pointer;font-family:inherit;color:var(--text)}
+  .tile-img{position:relative;aspect-ratio:4/3;background:var(--navy) center/cover no-repeat}
+  .tile-img span{position:absolute;left:8px;top:8px;background:var(--gold);color:var(--navy);font-weight:900;border-radius:8px;padding:0 9px;font-size:1.05rem}
+  .tile-body{padding:10px 12px 12px}
+  .tile-date{font-weight:800;color:var(--navy);font-size:1rem}
+  .tile-title{font-size:1rem;font-weight:700;line-height:1.35;margin:2px 0 6px}
+  .tile-badge{display:inline-block;font-size:.9rem;font-weight:800;border-radius:8px;padding:2px 8px;background:#F1F3F7}
+  .tile-count{font-size:.88rem;color:var(--muted);margin-top:4px}
+  .tile.req{border-color:#D93025}.tile.req .tile-badge{background:#FDE7E5;color:#B3261E}
+  .tile.todo .tile-badge{background:#FFF4D6;color:#8A5A00}
+  .tile.picked{border-color:var(--ok)}.tile.picked .tile-badge{background:var(--okbg);color:var(--ok)}
+  .tile.done .tile-badge{background:#E8EEF9;color:var(--navy)}
+  .tile.closed{opacity:.6}
+  .tile.need{border:3px solid #D93025;box-shadow:0 0 0 4px rgba(217,48,37,.2)}
+  /* 活動視窗 */
+  .ev{display:none!important}
+  .ev.open{display:block!important;position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;z-index:15;margin:0 auto;max-width:760px;border-radius:18px 18px 0 0;animation:up .2s ease-out}
+  @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:14}
+  body.sheet-on{overflow:hidden}
+  body.sheet-on .submit-bar{display:none}
+  .ev-head{position:relative;padding-right:56px!important}
+  .sheet-x{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:1.1rem;cursor:pointer}
+  .sheet-done{display:block;width:100%;margin-top:18px;font-size:1.2rem;font-weight:800;font-family:inherit;padding:14px;border:none;border-radius:12px;background:var(--navy);color:#fff;cursor:pointer}
+  .mine{background:#E8EEF9;color:var(--navy);font-weight:700;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+  .share-btn{display:block;width:100%;margin-top:18px;font-size:1.05rem;font-weight:800;font-family:inherit;padding:12px;border:2px solid var(--gold2);border-radius:12px;background:#FFF8E1;color:#5C4500;cursor:pointer}
+  .sheet-done{margin-top:10px!important}
+  body.single #tiles{display:none}
+  body.single .ev.inline{display:block!important;position:static;max-height:none;overflow:visible;border-radius:14px;animation:none}
+  body.single .ev.inline .sheet-x, body.single .ev.inline .sheet-done{display:none}
+  .all-link{text-align:center;font-size:1.1rem;font-weight:700;margin:6px 0 20px}
+  .all-link a{color:var(--navy)}
   .stats{margin-top:10px;font-weight:700;color:var(--navy)}
   .list .leave-h{margin-top:10px;font-weight:700;color:var(--no)}
   .sbtn{font-size:.85rem;font-family:inherit;font-weight:700;padding:3px 10px;margin-left:6px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--text);cursor:pointer;vertical-align:middle}
@@ -119,7 +155,7 @@
   .rb button.yes.on{background:var(--ok);border-color:var(--ok);color:#fff}
   .rb button.no.on{background:var(--no);border-color:var(--no);color:#fff}
   .ros.only-no .rrow.done{display:none}
-  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:1rem;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:1rem;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
   .toast.show{opacity:.92}
   .warn{background:#FFF4D6;border:1px solid var(--gold2);color:#6B5200;border-radius:12px;padding:12px 14px;margin:14px 0}
 </style>
@@ -160,8 +196,11 @@
     </div>
   </div>
 
-  <div class="step"><span>2</span>選擇活動（可以選好幾個）</div>
+  <div class="step" id="step2"><span>2</span>點選活動報名（可以選好幾個）</div>
+  <div id="tiles" class="tiles"></div>
+  <div id="sheetBg" class="sheet-bg hide"></div>
   <div id="events"></div>
+  <p id="allLink" class="all-link hide"><a href="./">看其他活動 →</a></p>
 </main>
 <div class="toast" id="toast"></div>
 <div class="lightbox hide" id="lightbox" onclick="this.classList.add('hide')"><img id="lightboxImg" alt="EDM"><div class="lb-close">✕ 點任意處關閉</div></div>
@@ -195,7 +234,15 @@ const EVENTS = [
   { code:'D', date:'2026-12-19', tag:'【D】12/19（六）', title:'洲美社 歡慶聖誕晚會',
     info:[['時間','18:00–21:00'],['地點','丸滿台灣味手路菜餐廳'],['費用','社友／寶眷／小扶輪 580元<br>來賓 1,180元'],
           ['說明','社友不須另行準備禮物，當天有摸彩、小禮物及點心']],
-    yes:'我要參加', no:'不克參加', extras:['family','guest','diet','fee'], required:true },
+    yes:'我要參加', no:'不克參加', extras:['family','guest','diet','fee'], required:true, hidden:true },   // hidden：一般頁面不顯示（工作人員看得到）
+  { code:'H', date:'2027-01-06', pinned:true, tag:'【H】2027/1/6（三）', title:'第六分區聯合例會－外泌體時代',
+    info:[['主題','外泌體時代 The Era of Exosomes<br>從科學突破到臨床應用：外泌體如何開啟再生醫學與健康產業的新篇章'],
+          ['主講','陳燦堅 Charles Chen（台北市明德扶輪社 CP Charles）'],
+          ['時間','18:00–21:00'],['地點','如曦酒店 5F<br>臺北市松山區敦化北路100號'],
+          ['費用','1,100 元（社友、寶尊眷、小扶輪補助 600 元，實收 500 元）<br>來賓：1,100 元'],
+          ['主辦','第六分區聯合主辦：雙溪、洲美、沐新、基河網路、碧泉、樂活單車扶輪社'],
+          ['報名','請於 12/30（三）前報名，以利統計人數']],
+    yes:'我要出席', no:'請假', extras:['family','guest','diet','fee'], required:true },
   { code:'E', date:'2027-01-10', deadline:'2026-12-13', tag:'【E】2027/1/10（日）', title:'地區 2026-27年度保齡球聯誼賽',
     info:[['時間','上午 08:30 報到'],['地點','新喬福保齡球館<br>新北市中和區錦和路388號（TEL 2246-9988）'],
           ['費用','每人 800元（含球道、鞋子、礦泉水、餐盒）'],
@@ -235,6 +282,8 @@ let identity = '社友';
 let lastLists = null;   // 目前名單（用來判斷誰已經回覆過）
 let aliasMap = {};       // 名冊別名對照（例：cp → Michael）
 const STAFF_MODE = new URLSearchParams(location.search).has('staff');
+// 單一活動連結：?e=活動代號（例：?e=H）
+const SINGLE = (() => { const e = (new URLSearchParams(location.search).get('e') || '').toUpperCase(); return EVENTS.some(ev => ev.code === e) ? e : ''; })();
 let staffPin = '';       // 工作人員密碼（登入後才有）
 let roster = [];         // 社友名冊（工作人員模式）
 const choice = {};   // code -> '參加' | '不克參加'
@@ -304,17 +353,20 @@ function closedText(ev){
 
 function renderEvents(){
   const box = $('#events');
-  box.innerHTML = EVENTS.map(ev => {
+  const order = [...EVENTS].sort((a,b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));   // 置頂的活動排最前面
+  box.innerHTML = order.map(ev => {
     const closed = isClosed(ev);
     const past = Date.now() > new Date(ev.date + 'T23:59:59+08:00').getTime();   // 活動日已過：一般頁面自動隱藏
     return `
-    <div class="card ev ${closed?'closed':''} ${past?'past':''}" id="ev_${ev.code}">
+    <div class="card ev ${closed?'closed':''} ${past?'past':''} ${ev.hidden?'hid':''} ${SINGLE === ev.code ? 'inline' : ''}" id="ev_${ev.code}">
       <div class="ev-head">
-        <div class="ev-tag">${ev.tag}${ev.required && !closed ? '<span class="badge">必填</span>' : ''}</div>
+        <button type="button" class="sheet-x" onclick="closeSheet()" aria-label="關閉">✕</button>
+        <div class="ev-tag">${ev.pinned && !closed ? '<span class="pin">📌 優先報名</span>' : ''}${ev.tag}${ev.required && !closed ? '<span class="badge">必填</span>' : ''}</div>
         <div class="ev-title">${ev.title}</div>
       </div>
       <img class="edm" src="${ev.edm || 'edm/' + ev.code + '.jpg'}" alt="${ev.title} EDM" loading="lazy" onerror="this.remove()" onclick="openEdm(this.src)">
       <div class="ev-body">
+        <div class="mine hide" id="mine_${ev.code}"></div>
         ${ev.required && !closed ? '<p class="req-note">為統計人數，社友請務必回覆是否出席</p>' : ''}
         <dl class="info">${ev.info.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
         ${closed ? `<div class="closed-note">${closedText(ev)}</div>` : `
@@ -326,6 +378,8 @@ function renderEvents(){
         <div class="extra hide" id="extra_${ev.code}">${extraHTML(ev)}</div>`}
         <div class="list" id="list_${ev.code}"><span class="empty">名單載入中…</span></div>
         <div class="staff-tools hide" id="staff_${ev.code}"></div>
+        <button type="button" class="share-btn" onclick="shareEvent('${ev.code}')">🔗 分享這個活動</button>
+        <button type="button" class="sheet-done" onclick="closeSheet()">完成</button>
       </div>
     </div>`;
   }).join('');
@@ -339,7 +393,100 @@ function renderEvents(){
     const ex = $('#extra_'+c);
     if(ex) ex.classList.toggle('hide', !(choice[c] === '參加' && ex.innerHTML.trim()));
     updateFee(c);
+    renderTiles();
   }));
+  renderTiles();
+}
+
+/* ======== 小卡 ======== */
+function evOrder(){ return [...EVENTS].sort((a,b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)); }
+function isPast(ev){ return Date.now() > new Date(ev.date + 'T23:59:59+08:00').getTime(); }
+function myKey(){
+  if(identity !== '社友') return '';
+  const n = val('nickname'), c = val('name');
+  return (n || c) ? personKey(n, c) : '';
+}
+// 這個人在某活動的狀態：'參加' / '不克參加' / ''
+function myStatus(c){
+  const k = myKey(), L = lastLists && lastLists[c];
+  if(!k || !L) return { st:'' };
+  const g = L.going.find(it => it.key === k);
+  if(g) return { st:'參加', label:g.label };
+  const l = L.leave.find(it => it.key === k);
+  if(l) return { st:'不克參加', label:l.label };
+  if(L.companions && L.companions[k]) return { st:'參加', label:'隨 ' + L.companions[k] + ' 報名' };
+  return { st:'' };
+}
+function tileBadge(ev){
+  const closed = isClosed(ev), mine = myStatus(ev.code), pick = choice[ev.code];
+  if(pick) return ['picked', '🟢 已選' + (pick === '參加' ? ev.yes.replace('我要','') : ev.no) + '（待送出）'];
+  if(mine.st === '參加') return ['done', '✅ 已報名'];
+  if(mine.st === '不克參加') return ['done', '✅ 已回覆' + ev.no];
+  if(closed) return ['closed', isPast(ev) ? '⚪ 已結束' : '⚪ 報名已截止'];
+  if(ev.required) return ['req', '🔴 必填'];
+  return ['todo', '🟡 未回覆'];
+}
+function renderTiles(){
+  const box = $('#tiles');
+  if(!box) return;
+  const staff = document.body.classList.contains('staff');
+  box.innerHTML = evOrder().filter(ev => staff || (!ev.hidden && !isPast(ev))).map(ev => {
+    const [cls, txt] = tileBadge(ev);
+    const L = lastLists && lastLists[ev.code];
+    const m = ev.tag.match(/【(.)】(.*)/);
+    return `<button type="button" class="tile ${cls}" data-code="${ev.code}">
+      <div class="tile-img" style="background-image:url('${ev.edm || 'edm/' + ev.code + '.jpg'}')"><span>${m ? m[1] : ''}</span></div>
+      <div class="tile-body">
+        <div class="tile-date">${ev.pinned && !isClosed(ev) ? '📌 ' : ''}${m ? m[2] : ev.tag}</div>
+        <div class="tile-title">${ev.title}</div>
+        <div class="tile-badge">${txt}</div>
+        <div class="tile-count">${L ? `已報名 ${L.people} 人` : ''}</div>
+      </div>
+    </button>`;
+  }).join('');
+  box.querySelectorAll('.tile').forEach(t => t.onclick = () => openSheet(t.dataset.code));
+  // 活動視窗裡的「你已報名」提示
+  EVENTS.forEach(ev => {
+    const el = $('#mine_' + ev.code); if(!el) return;
+    const mine = myStatus(ev.code);
+    el.classList.toggle('hide', !mine.st);
+    if(mine.st) el.textContent = `✅ 你已${mine.st === '參加' ? '報名' : '回覆' + ev.no}：${mine.label}（要修改的話，重新選一次再送出就好）`;
+  });
+}
+function shareEvent(c){
+  const ev = EVENTS.find(e => e.code === c);
+  const url = location.origin + location.pathname + '?e=' + c;
+  const text = `${ev.tag}${ev.title}\n報名請點：`;
+  if(navigator.share){
+    navigator.share({ title: ev.title, text, url }).catch(() => {});
+    return;
+  }
+  const done = () => toast('✔ 已複製連結，可以貼到 LINE 了');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text + url).then(done).catch(() => fallbackCopy(text + url, done));
+  } else fallbackCopy(text + url, done);
+}
+function fallbackCopy(t, done){
+  const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ toast(t); }
+  ta.remove();
+}
+// 打完名字就記住（同一個瀏覽器下次自動帶入）
+function saveMe(){
+  try{ localStorage.setItem('choumei_me', JSON.stringify({identity, nickname:val('nickname'), name:val('name'), gname:val('gname'), inviter:val('inviter')})); }catch(e){}
+}
+function openSheet(c){
+  document.querySelectorAll('.ev.open').forEach(x => x.classList.remove('open'));
+  const card = $('#ev_' + c); if(!card) return;
+  card.classList.add('open'); card.scrollTop = 0;
+  $('#sheetBg').classList.remove('hide');
+  document.body.classList.add('sheet-on');
+}
+function closeSheet(){
+  document.querySelectorAll('.ev.open').forEach(x => x.classList.remove('open'));
+  $('#sheetBg').classList.add('hide');
+  document.body.classList.remove('sheet-on');
+  renderTiles();
 }
 
 const RUN_FEES = { '21K':1100, '10K':900, '5K':750 };
@@ -409,6 +556,10 @@ function val(id){ const el = $('#'+id); return el ? el.value.trim() : ''; }
 function radio(name){ const el = document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : ''; }
 
 function calcFee(c){
+  if(c === 'H'){
+    const self = identity === '來賓' ? 1100 : 500;
+    return self + (num('bj_H') + num('kid_H')) * 500 + num('gu_H') * 1100;
+  }
   if(c === 'D'){
     const self = identity === '來賓' ? 1180 : 580;
     return self + (num('bj_D') + num('kid_D')) * 580 + num('gu_D') * 1180;
@@ -446,6 +597,7 @@ function addItem(ol, item, kind, ev){
 
 function renderLists(lists){
   if(lists) lastLists = lists;
+  setTimeout(renderTiles, 0);
   EVENTS.forEach(ev => {
     const el = $('#list_'+ev.code);
     const L = (lists && lists[ev.code]) || {going:[], leave:[], people:0, memberGoing:0, memberLeave:0};
@@ -570,11 +722,11 @@ function collect(){
   }
   if(identity === '社友'){
     const key = personKey(p.nickname, p.name);
-    const missing = EVENTS.filter(ev => ev.required && !isClosed(ev) && !choice[ev.code] &&
+    const missing = EVENTS.filter(ev => ev.required && !ev.hidden && (!SINGLE || ev.code === SINGLE) && !isClosed(ev) && !choice[ev.code] &&
       !(lastLists && lastLists[ev.code] && (lastLists[ev.code].keys || []).includes(key)));
     if(missing.length){
-      missing.forEach(ev => $('#ev_'+ev.code).classList.add('need'));
-      setTimeout(() => $('#ev_'+missing[0].code).scrollIntoView({behavior:'smooth', block:'start'}), 400);
+      missing.forEach(ev => { $('#ev_'+ev.code).classList.add('need'); const t = document.querySelector(`.tile[data-code="${ev.code}"]`); if(t) t.classList.add('need'); });
+      setTimeout(() => { const t = document.querySelector(`.tile[data-code="${missing[0].code}"]`); if(t) t.scrollIntoView({behavior:'smooth', block:'center'}); }, 400);
       return '為統計人數，請先回覆是否出席：' + missing.map(ev => ev.tag + ev.title).join('、');
     }
   }
@@ -616,6 +768,8 @@ function setIdentity(v){
   $('#memberFields').classList.toggle('hide', v !== '社友');
   $('#guestFields').classList.toggle('hide', v === '社友');
   EVENTS.forEach(ev => updateFee(ev.code));
+  renderTiles();
+  saveMe();
 }
 document.querySelectorAll('#identitySeg button').forEach(b => b.addEventListener('click', () => setIdentity(b.dataset.v)));
 
@@ -829,6 +983,15 @@ function renderRoster(c){
 }
 
 /* ======== 啟動 ======== */
+['nickname','name'].forEach(id => $('#'+id).addEventListener('input', () => { renderTiles(); saveMe(); }));
+['gname','inviter'].forEach(id => $('#'+id).addEventListener('input', saveMe));
+if(SINGLE){
+  document.body.classList.add('single');
+  $('#step2').innerHTML = '<span>2</span>活動報名';
+  $('#allLink').classList.remove('hide');
+}
+$('#sheetBg').onclick = closeSheet;
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSheet(); });
 $('#events').addEventListener('click', e => {
   const add = e.target.closest('.add-runner');
   if(add){ $('#runners_'+add.dataset.code).insertAdjacentHTML('beforeend', runnerRow(add.dataset.code, false)); return; }
