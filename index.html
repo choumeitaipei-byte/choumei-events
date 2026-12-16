@@ -269,6 +269,10 @@ const EVENTS = [
           ['資格','須為RI登錄完成之社員及其配偶、父母或子女'],
           ['截止','<b style="color:#B3261E">社內報名截止 12/16（三）</b>']],
     yes:'我要參加', no:'不克參加', extras:['badminton','fee'] },
+  { code:'I', date:'2027-02-21', deadline:'2027-02-21', notice:true, tag:'【I】2027/2/21（日）截止', title:'3521地區扶輪印象攝影暨短影音比賽',
+    info:[['截止','2027/2/21 前線上投稿'],['地點','線上投稿 https://contest.plus1today.tw/3521photo2627/login'],
+          ['說明','作品須為 2026/7/1 後拍攝；攝影組每人最多 3 件、短影音 90 秒–3 分鐘<br>社友、寶尊眷、執秘、扶少、扶青皆可參加，有投稿該社可得星']],
+    yes:'我要投稿', no:'先不用', extras:[] },
   { code:'G', date:'2027-03-07', deadline:'2026-12-29', edm:'https://lohasnet.tw/RotaryClub2027/assets/images/app_banner.jpg', tag:'【G】2027/3/7（日）', title:'2026-27 跨地區公益路跑暨扶輪家庭日',
     info:[['時間','06:00–14:00'],['地點','台北美堤河濱公園<br>臺北市中山區樂群一路（基隆河基16號水門）'],
           ['組別','21K 挑戰耐力跑 1,100元<br>10K 健康能量跑 900元<br>5K 快樂親子跑 750元'],
@@ -383,7 +387,7 @@ function renderEvents(){
         <div class="mine hide" id="mine_${ev.code}"></div>
         ${ev.required && !closed ? '<p class="req-note">為統計人數，社友請務必回覆是否出席</p>' : ''}
         <dl class="info">${ev.info.map(([k,v])=>`<dt>${({時間:'🕐',地點:'📍',費用:'💰',截止:'⏰',報名:'📝',主講:'🎤',主題:'💡',主辦:'🏛️',說明:'📌',資格:'✅',組別:'🏃',注意:'⚠️',尺寸:'👕'}[k]||'')}${k}</dt><dd>${v}</dd>`).join('')}</dl>
-        ${closed ? `<div class="closed-note">${closedText(ev)}</div>` : `
+        ${ev.notice ? '<div class="closed-note">📣 活動通知，不用在此報名，請直接線上投稿</div>' : closed ? `<div class="closed-note">${closedText(ev)}</div>` : `
         <div class="choice">
           <button type="button" class="yes" data-code="${ev.code}" data-v="參加">${ev.yes}</button>
           <button type="button" class="no" data-code="${ev.code}" data-v="不克參加">${ev.no}</button>
