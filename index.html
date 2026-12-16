@@ -166,6 +166,11 @@
   .tile{border-radius:16px;box-shadow:0 2px 8px rgba(31,56,100,.08);transition:transform .15s,box-shadow .15s}
   .tile:active{transform:scale(.98)}
   .tile-badge{font-size:.95rem;padding:3px 10px}
+
+  .countdown{font-size:.9rem;font-weight:800;color:#8A6D1A;margin-top:2px}
+  .countdown.urgent{color:#B3261E}
+  .tool-btn{display:block;width:100%;margin-top:10px;font-size:1.02rem;font-weight:800;font-family:inherit;padding:12px;border:2px solid var(--navy2);border-radius:12px;background:#EEF2F9;color:var(--navy);cursor:pointer;text-align:center;text-decoration:none}
+  .staff-tools .tool-btn{margin-top:8px}
 </style>
 </head>
 <body>
@@ -377,7 +382,7 @@ function renderEvents(){
       <div class="ev-body">
         <div class="mine hide" id="mine_${ev.code}"></div>
         ${ev.required && !closed ? '<p class="req-note">為統計人數，社友請務必回覆是否出席</p>' : ''}
-        <dl class="info">${ev.info.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+        <dl class="info">${ev.info.map(([k,v])=>`<dt>${({時間:'🕐',地點:'📍',費用:'💰',截止:'⏰',報名:'📝',主講:'🎤',主題:'💡',主辦:'🏛️',說明:'📌',資格:'✅',組別:'🏃',注意:'⚠️',尺寸:'👕'}[k]||'')}${k}</dt><dd>${v}</dd>`).join('')}</dl>
         ${closed ? `<div class="closed-note">${closedText(ev)}</div>` : `
         <div class="choice">
           <button type="button" class="yes" data-code="${ev.code}" data-v="參加">${ev.yes}</button>
@@ -387,6 +392,8 @@ function renderEvents(){
         <div class="extra hide" id="extra_${ev.code}">${extraHTML(ev)}</div>`}
         <div class="list" id="list_${ev.code}"><span class="empty">名單載入中…</span></div>
         <div class="staff-tools hide" id="staff_${ev.code}"></div>
+        <a class="tool-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(((ev.info.find(i=>i[0]==='地點')||['',''])[1]||'').replace(/<[^>]+>/g,' '))}">🧭 地圖導航</a>
+        <a class="tool-btn" target="_blank" rel="noopener" href="${gcalUrl(ev)}">📅 加入 Google 行事曆</a>
         <button type="button" class="share-btn" onclick="shareEvent('${ev.code}')">🔗 分享這個活動</button>
         <button type="button" class="sheet-done" onclick="closeSheet()">完成</button>
       </div>
@@ -426,6 +433,19 @@ function myStatus(c){
   if(L.companions && L.companions[k]) return { st:'參加', label:'隨 ' + L.companions[k] + ' 報名' };
   return { st:'' };
 }
+function countdownText(ev){
+  if(isClosed(ev)) return '';
+  const end=new Date((ev.deadline||ev.date)+'T23:59:59+08:00');
+  const days=Math.ceil((end-Date.now())/86400000);
+  if(days<=0) return '<div class="countdown urgent">⏰ 今天截止</div>';
+  return `<div class="countdown ${days<=3?'urgent':''}">⏰ 報名剩 ${days} 天</div>`;
+}
+function gcalUrl(ev){
+  const d=ev.date.replace(/-/g,''), next=new Date(ev.date+'T00:00:00+08:00'); next.setDate(next.getDate()+1);
+  const nd=next.toISOString().slice(0,10).replace(/-/g,'');
+  const loc=(ev.info.find(i=>i[0]==='地點')||['',''])[1].replace(/<[^>]+>/g,' ');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(ev.title)+'&dates='+d+'/'+nd+'&location='+encodeURIComponent(loc)+'&details='+encodeURIComponent(ev.tag+' '+ev.title);
+}
 function tileBadge(ev){
   const closed = isClosed(ev), mine = myStatus(ev.code), pick = choice[ev.code];
   if(pick) return ['picked', '🟢 已選' + (pick === '參加' ? ev.yes.replace('我要','') : ev.no) + '（待送出）'];
@@ -449,7 +469,7 @@ function renderTiles(){
         <div class="tile-date">${ev.pinned && !isClosed(ev) ? '📌 ' : ''}${m ? m[2] : ev.tag}</div>
         <div class="tile-title">${ev.title}</div>
         <div class="tile-badge">${txt}</div>
-        <div class="tile-count">${L ? `已報名 ${L.people} 人` : ''}</div>
+        <div class="tile-count">${L ? `已報名 ${L.people} 人` : ''}</div>${countdownText(ev)}
       </div>
     </button>`;
   }).join('');
@@ -649,9 +669,34 @@ function renderLists(lists){
       d.style.whiteSpace = 'pre-line';
       el.appendChild(d);
     }
-    if(staffPin) renderRoster(ev.code);
+    if(staffPin){ renderRoster(ev.code); addStaffTools(ev,L); }
   });
 }
+
+
+function addStaffTools(ev,L){
+  const box=$('#staff_'+ev.code); if(!box) return; box.classList.remove('hide');
+  const fee=L.feeTotal?`<div class="stats">💰 應收費用合計 ${(L.feeTotal).toLocaleString()} 元</div>`:'';
+  box.innerHTML=fee+
+   `<button type="button" class="tool-btn" onclick="exportCSV('${ev.code}')">⬇️ 下載報名表 CSV（Excel 可開）</button>`+
+   `<button type="button" class="tool-btn" onclick="printSheet('${ev.code}')">🖨️ 列印簽到表</button>`+
+   `<button type="button" class="tool-btn" onclick="copyRelay('${ev.code}')">📋 複製 LINE 接龍名單</button>`;
+}
+function listRows(code){ const L=(lastLists&&lastLists[code])||{going:[],leave:[]};
+  return [...L.going.map(it=>['參加',it.label]),...L.leave.map(it=>['不克參加',it.label])]; }
+function exportCSV(code){ const ev=EVENTS.find(e=>e.code===code);
+  const rows=[['活動',ev.tag+' '+ev.title],['狀態','姓名/內容'],...listRows(code)];
+  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=ev.date+'_'+ev.title+'_報名表.csv'; a.click(); }
+function printSheet(code){ const ev=EVENTS.find(e=>e.code===code); const L=(lastLists&&lastLists[code])||{going:[]};
+  const w=window.open('','_blank');
+  w.document.write('<html><head><title>簽到表</title><style>body{font-family:sans-serif}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:10px;font-size:16px}</style></head><body><h2>'+ev.tag+' '+ev.title+' 簽到表</h2><table><tr><th>#</th><th>姓名/內容</th><th>簽到</th><th>備註</th></tr>'+
+   L.going.map((it,i)=>'<tr><td>'+(i+1)+'</td><td>'+it.label+'</td><td></td><td></td></tr>').join('')+'</table></body></html>');
+  w.document.close(); w.print(); }
+function copyRelay(code){ const ev=EVENTS.find(e=>e.code===code); const L=(lastLists&&lastLists[code])||{going:[]};
+  const text=ev.tag+' '+ev.title+'\n'+L.going.map((it,i)=>(i+1)+'. '+it.label).join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>alert('已複製接龍名單')).catch(()=>fallbackCopy(text,()=>alert('已複製接龍名單'))); }
 
 function loadLists(){
   if(!apiReady()){ renderLists(null); return; }
