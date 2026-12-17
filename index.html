@@ -696,7 +696,7 @@ function exportCSV(code){ const ev=EVENTS.find(e=>e.code===code);
 function printSheet(code){ const ev=EVENTS.find(e=>e.code===code); const L=(lastLists&&lastLists[code])||{going:[]};
   const w=window.open('','_blank');
   w.document.write('<html><head><title>簽到表</title><style>body{font-family:sans-serif}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:10px;font-size:16px}</style></head><body><h2>'+ev.tag+' '+ev.title+' 簽到表</h2><table><tr><th>#</th><th>姓名/內容</th><th>簽到</th><th>備註</th></tr>'+
-   L.going.map((it,i)=>'<tr><td>'+(i+1)+'</td><td>'+it.label+'</td><td></td><td></td></tr>').join('')+'</table></body></html>');
+   L.going.map((it,i)=>'<tr><td>'+(i+1)+'</td><td>'+it.label+'</td><td></td><td>'+(/眷屬|寶眷|尊眷/.test(it.label)?'眷屬社友':'')+'</td></tr>').join('')+'</table></body></html>');
   w.document.close(); w.print(); }
 function copyRelay(code){ const ev=EVENTS.find(e=>e.code===code); const L=(lastLists&&lastLists[code])||{going:[]};
   const text=ev.tag+' '+ev.title+'\n'+L.going.map((it,i)=>(i+1)+'. '+it.label).join('\n');
