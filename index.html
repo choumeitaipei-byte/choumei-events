@@ -799,10 +799,20 @@ function exportCSV(code){
   a.download = ev.date + '_' + ev.title + '_報名表.csv'; a.click();
 }
 function printSheet(code){
-  const ev = EVENTS.find(e => e.code === code); const L = (lastLists && lastLists[code]) || {going:[]};
+  const ev = EVENTS.find(e => e.code === code); const L = (lastLists && lastLists[code]) || {going:[], companions:{}};
+  // 眷屬社友：對照社友名冊的分類（名冊分類含「眷屬」的才算），不再從名字猜
+  const famKeys = {};
+  roster.forEach(m => { if(/眷屬/.test(m.group || '')) famKeys[m.key] = m; });
+  const rows = L.going.map(it => [it.label, famKeys[it.key] ? '眷屬社友' : '']);
+  // 沒有自己報名、跟著另一半一起登記的眷屬社友，也給他一行簽名
+  const goingKeys = {}; L.going.forEach(it => goingKeys[it.key] = 1);
+  const comp = L.companions || {};
+  Object.keys(famKeys).forEach(k => {
+    if(!goingKeys[k] && comp[k]) rows.push([famKeys[k].label, '眷屬社友（隨 ' + comp[k] + '）']);
+  });
   const w = window.open('', '_blank');
   w.document.write('<html><head><title>簽到表</title><style>body{font-family:sans-serif}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:10px;font-size:16px}</style></head><body><h2>' + esc(ev.tag + ' ' + ev.title) + ' 簽到表</h2><table><tr><th>#</th><th>姓名/內容</th><th>簽到</th><th>備註</th></tr>' +
-    L.going.map((it, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(it.label) + '</td><td></td><td>' + (/眷屬|寶眷|尊眷/.test(it.label) ? '眷屬社友' : '') + '</td></tr>').join('') + '</table></body></html>');
+    rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r[0]) + '</td><td></td><td>' + esc(r[1]) + '</td></tr>').join('') + '</table></body></html>');
   w.document.close(); w.print();
 }
 function copyRelay(code){
